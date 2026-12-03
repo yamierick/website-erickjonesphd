@@ -188,15 +188,14 @@ const demos = [
         <p class="line">{d.line}</p>
         <p class="thesis">{d.body}</p>
         <p class="where">
-          Topic: <a href={`/research/${topicOf[d.project].slug}/`}>{topicOf[d.project].name}</a> ·
-          <a href={`/projects/${d.project}/`}>Project page</a> ·
-          <a href={`/demos/${d.slug}/#sources`}>Papers</a>
+          <a href={`/demos/${d.slug}/#sources`}>Papers</a> ·
+          <a href={`/projects/${d.project}/`}>Project page</a>
         </p>
+        <p class="where">Topic: <a href={`/research/${topicOf[d.project].slug}/`}>{topicOf[d.project].name}</a></p>
       </li>
     ))}
   </ul>
   <p class="hint">
-    <a href="/papers/">Every paper</a>, with its code and demo ·
     <a href="/projects/">Every SEAR project</a>, with its papers and people
   </p>
 
