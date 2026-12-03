@@ -448,3 +448,14 @@ th, td { border: 1px solid var(--rule); padding: .35rem .6rem; text-align: left;
 /* Grid subheadings are topic names linking to the topic page. */
 .group h2 a { color: inherit; text-decoration: none; }
 .group h2 a:hover { text-decoration: underline; }
+
+/* Topic pages: every interactive for the topic, in one strip above the projects. */
+.topic-interactives { margin: 1rem 0 .4rem; }
+.topic-interactives .resources { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+
+/* /papers/: every paper, newest first. */
+.pub-year { margin-top: 1.8rem; }
+.pubs { list-style: none; padding: 0; margin: 0; max-width: var(--max); }
+.pubs li { padding: .7rem 0; border-bottom: 1px dotted var(--rule); }
+.pubs .citation { margin: 0 0 .35rem; border-left: 0; padding-left: 0; color: var(--text); font-size: .95rem; }
+.pub-links { font: .82rem/1.6 system-ui, sans-serif; margin: 0; color: var(--muted); }

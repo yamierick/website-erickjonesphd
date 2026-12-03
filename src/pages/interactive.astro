@@ -1,5 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import topics from "../data/topics.json";
+// Each demo card names its project's research topic (UI audit, 2026-12-03).
+const topicOf = Object.fromEntries(topics.flatMap((t) => t.projects.map((s) => [s, t])));
 
 /**
  * The index is meant to be read, not just clicked through. Each model here
@@ -184,11 +187,16 @@ const demos = [
         <h2><a href={`/demos/${d.slug}/`}>{d.title}</a></h2>
         <p class="line">{d.line}</p>
         <p class="thesis">{d.body}</p>
+        <p class="where">
+          Topic: <a href={`/research/${topicOf[d.project].slug}/`}>{topicOf[d.project].name}</a> ·
+          <a href={`/projects/${d.project}/`}>Project page</a> ·
+          <a href={`/demos/${d.slug}/#sources`}>Papers</a>
+        </p>
       </li>
     ))}
   </ul>
   <p class="hint">
-    <a href="/demos/">All seven on one page</a> ·
+    <a href="/papers/">Every paper</a>, with its code and demo ·
     <a href="/projects/">Every SEAR project</a>, with its papers and people
   </p>
 
@@ -292,6 +300,7 @@ const demos = [
     margin: 0 1.1rem .7rem;
   }
   .models .thesis { margin: 0 1.1rem .6rem; font-size: .96rem; }
+  .models .where { margin: 0 1.1rem .9rem; font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); }
   .models .detail {
     font-family: system-ui, sans-serif;
     font-size: .84rem;

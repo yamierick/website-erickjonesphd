@@ -256,3 +256,12 @@ main.wide { max-width: 62rem; }
   border: 1px solid var(--rule); border-radius: 4px; padding: .3rem .5rem;
   font: .78rem/1.35 system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.12); display: none; z-index: 5;
 }
+
+/* Under each demo's title: where its numbers come from, and the project and topic pages behind it. */
+.demo-links {
+  font: .88rem/1.6 system-ui, sans-serif;
+  color: var(--muted);
+  border-left: 3px solid var(--accent);
+  padding: .15rem 0 .15rem .8rem;
+  margin: .2rem 0 1.4rem;
+}
