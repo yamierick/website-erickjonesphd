@@ -45,8 +45,8 @@
   {
     "slug": "community-health",
     "name": "Community Infrastructure and Health Analytics",
-    "intro": "Analytics for cities, communities and public health: maps of where services and property value sit, what each acre pays, sidewalk repair queues, getting scarce COVID-19 treatments to the people who need them, energy poverty, and planning food, energy and water together.",
-    "projects": ["geospatial-mapping", "tarrant-land-value", "dallas-sidewalk-repair", "covid-last-mile", "energy-poverty", "food-energy-water"]
+    "intro": "Analytics for cities, communities and public health: what each acre of a county pays in property tax, sidewalk repair queues, getting scarce COVID-19 treatments to the people who need them, energy poverty, and planning food, energy and water together.",
+    "projects": ["tarrant-land-value", "dallas-sidewalk-repair", "covid-last-mile", "energy-poverty", "food-energy-water"]
   },
   {
     "slug": "ai-quantum",

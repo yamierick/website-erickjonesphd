@@ -37,3 +37,6 @@
 /models/*             /interactive/    301
 /recovery-loop/       /supply-gap/#recovery   301
 /lead-time/           /supply-gap/#lead-time  301
+
+# Mapping Communities left this site 2026-12-03; its work is in SEAR-TR-2026-14 on searlab.
+/projects/geospatial-mapping/  https://searlab.uta.edu/projects/geospatial-and-infrastructure-analysis/  301
