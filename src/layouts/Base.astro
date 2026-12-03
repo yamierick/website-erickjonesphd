@@ -33,11 +33,10 @@ const pageTitle = title ? `${title} · ${siteTitle}` : siteTitle;
 const nav = [
   { name: "About", url: "/about/" },
   { name: "Research", url: "/research/" },
-  // Projects replaced Publications (2026-10-01): papers now sit inside the
-  // project they came from. The project and demo pages in public/ carry their
-  // own copy of this nav, as do the R pages left in public/resources/,
-  // so a change here must be made there too.
-  { name: "Projects", url: "/projects/" },
+  // Research opens the topic pages (2026-12-03), which replaced Projects in the
+  // nav; /projects/ and each project page stay at their URLs. The project,
+  // topic and demo pages in public/ carry their own copy of this nav, as do the
+  // R pages left in public/resources/, so a change here must be made there too.
   { name: "Teaching", url: "/teaching/" },
   { name: "Resources", url: "/resources/" },
   { name: "Interactives", url: "/interactive/" },

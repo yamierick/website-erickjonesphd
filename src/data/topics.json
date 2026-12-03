@@ -1,0 +1,63 @@
+[
+  {
+    "slug": "evolution",
+    "name": "Energy System Evolution and Sustainability",
+    "intro": "How power and energy systems change over decades, and what it takes to make them sustainable: ERCOT and Texas grid analysis, ReEDS and GCAM scenario work, carbon dioxide pathways, low-carbon travel, and surrogate optimization for linking models across scales.",
+    "projects": ["energy-systems", "carbon-flow-10gt", "grid-dashboard", "alternative-energy", "sav-hsr", "ev-analysis"],
+    "extra": [{"label": "Linked models: when a surrogate picks the wrong plants", "url": "/linked-models/", "note": "Interactive companion to the INFORMS 2026 talk."}]
+  },
+  {
+    "slug": "critical-minerals",
+    "name": "Critical Mineral Supply Chains",
+    "intro": "Optimization and game-theoretic models of the supply chains behind batteries and other energy technologies: lithium supply chain optimization, trade flows of critical minerals, the effects of trade and climate policy, and the materials themselves, such as carbon nanotubes.",
+    "projects": ["critical-mineral-flows", "lithium-supply-chain", "carbon-nanotubes"]
+  },
+  {
+    "slug": "circularity",
+    "name": "Battery and Electronic Waste Circularity",
+    "intro": "What happens to batteries, electronics and other products after first use, the \"and back\" of end to end: black mass production and processing, second-life electric-vehicle batteries in microgrids, and where the world's waste goes.",
+    "projects": ["battery-recycling", "microgrid-batteries", "waste-analysis"]
+  },
+  {
+    "slug": "buildings-and-use",
+    "name": "Energy Generation, Buildings, and Use",
+    "intro": "Where energy is made and used: solar degradation measured at a working array, rooftop solar potential across DFW, the lab's own building as a live energy dataset, water-heater and HVAC monitoring, grid-interactive efficient buildings, and home weatherization.",
+    "projects": ["solar-farm-analytics", "building-asset-mapping", "lab-energy", "hwh-hvac-data", "nrel-gebs", "green-warriors"]
+  },
+  {
+    "slug": "data-centers",
+    "name": "Data Centers and Load Growth",
+    "intro": "The collision of AI compute demand with the grid: data center electricity from megawatts to zettaflops, flexible load, and what surging demand means for ratepayers and system planning.",
+    "projects": ["data-centers"]
+  },
+  {
+    "slug": "resilient-energy",
+    "name": "Defense and Resilient Energy Systems",
+    "intro": "Systems engineering for defense energy systems: mobile microgrids, transportable nuclear energy systems analysis, and multi-source power system design.",
+    "projects": ["hesm"]
+  },
+  {
+    "slug": "asset-tracking",
+    "name": "Asset Tracking, RFID, and Logistics",
+    "intro": "RFID and other auto-ID systems that turn physical presence into records people can act on: lab equipment and inventory, supply chains, and the student-built manufacturing line they track. What cannot be tracked cannot be managed. The RAID Lab's own site, rfid.uta.edu, covers its facilities and its healthcare work.",
+    "projects": ["rfid", "inventory-control", "drone-manufacturing"]
+  },
+  {
+    "slug": "community-health",
+    "name": "Community Infrastructure and Health Analytics",
+    "intro": "Analytics for cities, communities and public health: maps of where services and property value sit, what each acre pays, sidewalk repair queues, getting scarce COVID-19 treatments to the people who need them, energy poverty, and planning food, energy and water together.",
+    "projects": ["geospatial-mapping", "tarrant-land-value", "dallas-sidewalk-repair", "covid-last-mile", "energy-poverty", "food-energy-water"]
+  },
+  {
+    "slug": "ai-quantum",
+    "name": "AI and Quantum Development and Applications",
+    "intro": "Building and applying new computing tools: language models that turn a plain-English problem into optimization code, a chatbot that cites its sources, live transcription of a panel discussion, and quantum approaches to planning problems.",
+    "projects": ["ai-optimization-programming", "ai-rag-docs", "ai-panel-transcription", "quantum-optimization"]
+  },
+  {
+    "slug": "education",
+    "name": "Education and Training",
+    "intro": "Teaching and training around sustainable systems: helping faculty across UT Arlington build sustainability into the courses they already teach, research experiences for K–12 teachers, and hands-on lean manufacturing.",
+    "projects": ["eop", "ret-green-building", "lean-lego-demo"]
+  }
+]
