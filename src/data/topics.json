@@ -33,14 +33,14 @@
   {
     "slug": "resilient-energy",
     "name": "Defense and Resilient Energy Systems",
-    "intro": "Systems engineering for defense energy systems: mobile microgrids, transportable nuclear energy systems analysis, and multi-source power system design.",
-    "projects": ["hesm"]
+    "intro": "Systems engineering for defense energy systems: mobile microgrids, transportable nuclear energy systems analysis, multi-source power system design, and drones built and tested in the lab.",
+    "projects": ["hesm", "drone-manufacturing"]
   },
   {
     "slug": "asset-tracking",
     "name": "Asset Tracking, RFID, and Logistics",
-    "intro": "RFID and other auto-ID systems that turn physical presence into records people can act on: lab equipment and inventory, supply chains, and the student-built manufacturing line they track. What cannot be tracked cannot be managed. The RAID Lab's own site, rfid.uta.edu, covers its facilities and its healthcare work.",
-    "projects": ["rfid", "inventory-control", "drone-manufacturing"]
+    "intro": "RFID and other auto-ID systems that turn physical presence into records people can act on: lab equipment, inventory and supply chains. What cannot be tracked cannot be managed. The RAID Lab's own site, rfid.uta.edu, covers its facilities and its healthcare work.",
+    "projects": ["rfid", "inventory-control"]
   },
   {
     "slug": "community-health",
