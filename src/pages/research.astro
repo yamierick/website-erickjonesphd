@@ -3,40 +3,90 @@ import Base from "../layouts/Base.astro";
 import topics from "../data/topics.json";
 
 /**
- * Research, organised by topic (Jones, 2026-12-03). This brings back the old
- * Research page's topic headings, which the three-layer grid of 2026-10-01
- * had replaced, and gives each topic its own page with several projects.
+ * Research: the three layers of infrastructure, with the research topics under
+ * each (Jones, 2026-12-03). The layers stay as the frame; the topics replace
+ * the thirteen Drive categories that sat under them from 2026-10-01, and each
+ * topic has its own page with several projects.
  *
- * The topic list is src/data/topics.json. The project build (in the private
- * builder repo) reads the same file to write public/research/<slug>/index.html,
- * and it refuses to run unless every project sits in exactly one topic.
- * Each project keeps its own page at /projects/<slug>/; searlab.uta.edu links
- * to those pages and loads their images, so their URLs must not change.
+ * The topic list, and each topic's layer, is src/data/topics.json. The project
+ * build (in the private builder repo) reads the same file to write
+ * public/research/<slug>/index.html, and it refuses to run unless every project
+ * sits in exactly one topic. Each project keeps its own page at
+ * /projects/<slug>/; searlab.uta.edu links to those pages and loads their
+ * images, so their URLs must not change.
  *
- * The three-layer definitions stay on the home page, in their short form.
+ * The layer definitions (lead, today, old, sear) are Jones's approved wording
+ * of 2026-10-11, from the tenure package. Keep them verbatim; the home page
+ * uses the short version of the same text.
  */
+const layers = [
+  {
+    id: "physical",
+    name: "Physical",
+    lead: "The roads, ports, pipelines, power lines and factories that move people, energy and materials and make what a society uses.",
+    today: "grids, batteries, data centres, mineral supply chains",
+    old: "the first road",
+    sear: "hardware, experiments, recovered batteries",
+  },
+  {
+    id: "digital",
+    name: "Digital",
+    lead: "The records, measures and models that physical systems depend on and institutions decide from. They make those flows visible, accountable and optimizable.",
+    today: "mostly software and data",
+    old: "writing",
+    sear: "models, analytics, decision tools",
+  },
+  {
+    id: "institutional",
+    name: "Institutional",
+    lead: "The laws, policies and organisations that protect people, enforce agreements and decide who builds, who pays and who benefits.",
+    today: "courts, markets, insurers, agencies, community organisations",
+    old: "law",
+    sear: "policy, programs, deployment",
+  },
+];
+// Every topic must name a real layer; failing the build beats a silently missing topic.
+for (const t of topics) {
+  if (!layers.some((l) => l.id === t.layer)) throw new Error(`Topic ${t.slug} has no valid layer: ${t.layer}`);
+}
 // A card shows the intro up to its colon, or its first sentence when it has none.
 const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + ".";
 ---
 
 <Base title="Research">
   <p>
-    The work spans ten topics, from how energy systems change over decades to
-    the supply chains, buildings and communities they serve. Each topic page
-    collects its projects with their papers, code and models.
+    The work is organised by three layers of infrastructure. The physical layer
+    does the work, the digital layer records and models it, and the institutional
+    layer decides what it is for and who it serves. Hernando de Soto's example is a
+    house: the house is physical, its recorded title is digital, and the lender who
+    takes the risk, and the court that makes it safe to, are institutional.
+  </p>
+  <p>
+    Each topic below opens a page of its projects, with their papers, code and models.
+  </p>
+  <p class="jump">
+    {layers.map((l, i) => (<>{i > 0 && " · "}<a href={`#${l.id}`}>{l.name}</a></>))}
+    {" · "}<a href="#labs">The labs</a>
   </p>
 
-  <ul class="topics">
-    {topics.map((t) => (
-      <li>
-        <a href={`/research/${t.slug}/`}>
-          <span class="topic-name">{t.name}</span>
-          <span class="count">{t.projects.length} {t.projects.length === 1 ? "project" : "projects"} →</span>
-        </a>
-        <p>{lead(t.intro)}</p>
-      </li>
-    ))}
-  </ul>
+  {layers.map((l) => (
+    <section class="layer-section" id={l.id}>
+      <h2>{l.name}</h2>
+      <p class="lead">{l.lead}</p>
+      <p class="meta">Today: {l.today}. As old as {l.old}. In SEAR's work: {l.sear}.</p>
+      <ul class="topics">
+        {topics.filter((t) => t.layer === l.id).map((t) => (
+          <li>
+            <a href={`/research/${t.slug}/`}>
+              <span class="topic-name">{t.name}</span>
+              <span class="count">{t.projects.length} {t.projects.length === 1 ? "project" : "projects"} →</span>
+            </a>
+            <p>{lead(t.intro)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 
   <p class="all">Or see <a href="/projects/">every project, A to Z</a>.</p>
 
@@ -77,7 +127,11 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
 </Base>
 
 <style>
-  .topics { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: .8rem; }
+  .jump { font-family: system-ui, sans-serif; font-size: .9rem; }
+  .layer-section { margin-top: 2rem; }
+  .lead { font-size: 1.02rem; }
+  .layer-section .meta { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); margin-top: -.4rem; }
+  .topics { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .8rem; }
   @media (min-width: 46rem) { .topics { grid-template-columns: 1fr 1fr; } }
   .topics li {
     border: 1px solid var(--rule);
