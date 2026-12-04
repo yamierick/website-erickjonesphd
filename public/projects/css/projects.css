@@ -459,3 +459,4 @@ th, td { border: 1px solid var(--rule); padding: .35rem .6rem; text-align: left;
 .pubs li { padding: .7rem 0; border-bottom: 1px dotted var(--rule); }
 .pubs .citation { margin: 0 0 .35rem; border-left: 0; padding-left: 0; color: var(--text); font-size: .95rem; }
 .pub-links { font: .82rem/1.6 system-ui, sans-serif; margin: 0; color: var(--muted); }
+.papers-full { font-family: system-ui, sans-serif; font-size: .95rem; border-left: 3px solid var(--accent); padding: .45rem .8rem; background: var(--code-bg); }
