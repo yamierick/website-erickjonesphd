@@ -54,7 +54,7 @@
     "slug": "asset-tracking",
     "image": "/projects/rfid/img/thumb.jpg",
     "layer": "digital",
-    "name": "Asset Tracking, RFID, and Logistics",
+    "name": "RFID, Asset Tracking, and Logistics",
     "intro": "RFID and other auto-ID systems that turn physical presence into records people can act on: lab equipment, inventory and supply chains. What cannot be tracked cannot be managed. The RAID Lab's own site, rfid.uta.edu, covers its facilities and its healthcare work.",
     "projects": ["rfid", "inventory-control"]
   },
