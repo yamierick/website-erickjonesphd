@@ -1,19 +1,22 @@
 ---
 import Base from "../layouts/Base.astro";
 import topics from "../data/topics.json";
+import fs from "node:fs";
 
 /**
- * Research: the three layers of infrastructure, with the research topics under
- * each (Jones, 2026-12-03). The layers stay as the frame; the topics replace
- * the thirteen Drive categories that sat under them from 2026-10-01, and each
- * topic has its own page with several projects.
+ * Research: the three layers of infrastructure, with picture cards for the
+ * research topics under each (Jones, 2026-12-03/04: keep the layer labels, and
+ * "each card had a hero image not just text"). Each card opens the topic's
+ * page, which collects its projects with their papers, code and models; under
+ * each card are the topic's interactives.
  *
- * The topic list, and each topic's layer, is src/data/topics.json. The project
- * build (in the private builder repo) reads the same file to write
- * public/research/<slug>/index.html, and it refuses to run unless every project
- * sits in exactly one topic. Each project keeps its own page at
- * /projects/<slug>/; searlab.uta.edu links to those pages and loads their
- * images, so their URLs must not change.
+ * The topic list, each topic's layer, picture and teaching models are in
+ * src/data/topics.json. The project build (in the private builder repo) reads
+ * the same file to write public/research/<slug>/index.html and /papers/, and it
+ * refuses to run unless every project sits in exactly one topic. Each project
+ * keeps its own page at /projects/<slug>/; searlab.uta.edu links to those pages
+ * and loads their images, so their URLs must not change. Project and topic
+ * pages link back here to their layer (#physical, #digital, #institutional).
  *
  * The layer definitions (lead, today, old, sear) are Jones's approved wording
  * of 2026-10-11, from the tenure package. Keep them verbatim; the home page
@@ -49,6 +52,25 @@ const layers = [
 for (const t of topics) {
   if (!layers.some((l) => l.id === t.layer)) throw new Error(`Topic ${t.slug} has no valid layer: ${t.layer}`);
 }
+
+// Research demos for each topic: a demo belongs to a topic when its page links
+// one of that topic's projects ("Behind this demo"). Read from the built demo
+// pages, so a new demo or project shows up here with no edit.
+const demoRoot = new URL("../../public/demos/", import.meta.url);
+const demos = fs.existsSync(demoRoot)
+  ? fs.readdirSync(demoRoot, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(new URL(`${d.name}/index.html`, demoRoot)))
+      .map((d) => {
+        const html = fs.readFileSync(new URL(`${d.name}/index.html`, demoRoot), "utf-8");
+        const title = (html.match(/<title>([^<]*?)\s*·/) || [, d.name])[1].trim();
+        const projects = [...html.matchAll(/href="\.\.\/\.\.\/projects\/([a-z0-9-]+)\/"/g)].map((m) => m[1]);
+        return { slug: d.name, title, projects };
+      })
+  : [];
+const interactivesFor = (t) => [
+  ...demos.filter((d) => d.projects.some((p) => t.projects.includes(p))).map((d) => ({ label: d.title, url: `/demos/${d.slug}/` })),
+  ...(t.interactives || []),
+];
 // A card shows the intro up to its colon, or its first sentence when it has none.
 const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + ".";
 ---
@@ -66,6 +88,8 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
   </p>
   <p class="jump">
     {layers.map((l, i) => (<>{i > 0 && " · "}<a href={`#${l.id}`}>{l.name}</a></>))}
+    {" · "}<a href="/projects/">All projects</a>
+    {" · "}<a href="/papers/">All papers</a>
     {" · "}<a href="#labs">The labs</a>
   </p>
 
@@ -74,21 +98,30 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
       <h2>{l.name}</h2>
       <p class="lead">{l.lead}</p>
       <p class="meta">Today: {l.today}. As old as {l.old}. In SEAR's work: {l.sear}.</p>
-      <ul class="topics">
-        {topics.filter((t) => t.layer === l.id).map((t) => (
-          <li>
-            <a href={`/research/${t.slug}/`}>
-              <span class="topic-name">{t.name}</span>
-              <span class="count">{t.projects.length} {t.projects.length === 1 ? "project" : "projects"} →</span>
-            </a>
-            <p>{lead(t.intro)}</p>
-          </li>
-        ))}
+      <ul class="tcards">
+        {topics.filter((t) => t.layer === l.id).map((t) => {
+          const ints = interactivesFor(t);
+          return (
+            <li>
+              <a class="tcard" href={`/research/${t.slug}/`}>
+                <div class="art"><img src={t.image} alt="" loading="lazy" /></div>
+                <div class="body">
+                  <h3>{t.name}</h3>
+                  <p>{lead(t.intro)}</p>
+                  <span class="count">{t.projects.length} {t.projects.length === 1 ? "project" : "projects"} →</span>
+                </div>
+              </a>
+              {ints.length > 0 && (
+                <p class="ints">Interactive: {ints.map((x, i) => (<>{i > 0 && " · "}<a href={x.url}>{x.label}</a></>))}</p>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   ))}
 
-  <p class="all">Or see <a href="/projects/">every project, A to Z</a>.</p>
+  <p class="all">Or see <a href="/projects/">every project</a>, or <a href="/papers/">every paper, newest first</a>. The complete publication list is on <a href="https://scholar.google.com/citations?hl=en&user=03RL76wAAAAJ">Google Scholar</a> and <a href="https://orcid.org/0000-0003-0559-4699">ORCID</a>.</p>
 
   <h2 id="labs">The labs</h2>
 
@@ -128,23 +161,25 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
 
 <style>
   .jump { font-family: system-ui, sans-serif; font-size: .9rem; }
-  .layer-section { margin-top: 2rem; }
+  .layer-section { margin-top: 2.2rem; }
   .lead { font-size: 1.02rem; }
   .layer-section .meta { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); margin-top: -.4rem; }
-  .topics { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .8rem; }
-  @media (min-width: 46rem) { .topics { grid-template-columns: 1fr 1fr; } }
-  .topics li {
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    padding: .75rem .9rem;
+  .tcards { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1.1rem;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .tcards li { display: flex; flex-direction: column; }
+  .tcard {
+    display: flex; flex-direction: column; flex: 1;
+    border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+    text-decoration: none; color: var(--text);
+    transition: border-color .15s, transform .15s;
   }
-  .topics li:hover { border-color: var(--accent); background: var(--code-bg); }
-  .topics a {
-    display: flex; flex-direction: column; gap: .15rem;
-    text-decoration: none; font-weight: 600;
-  }
-  .topics a:hover .topic-name { text-decoration: underline; }
-  .count { font-family: system-ui, sans-serif; font-size: .8rem; font-weight: 400; color: var(--muted); }
-  .topics p { margin: .35rem 0 0; font-family: system-ui, sans-serif; font-size: .86rem; color: var(--muted); }
-  .all { font-family: system-ui, sans-serif; font-size: .9rem; margin-top: 1.2rem; }
+  .tcard:hover, .tcard:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+  .tcard .art img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--code-bg); }
+  .tcard .body { padding: .8rem .95rem .9rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+  .tcard h3 { font-size: 1.12rem; line-height: 1.3; margin: 0; }
+  .tcard:hover h3 { text-decoration: underline; }
+  .tcard p { margin: 0; font-family: system-ui, sans-serif; font-size: .86rem; color: var(--muted); }
+  .count { margin-top: auto; font-family: system-ui, sans-serif; font-size: .8rem; color: var(--accent); }
+  .ints { margin: .45rem .2rem 0; font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); }
+  .all { font-family: system-ui, sans-serif; font-size: .9rem; margin-top: 1.6rem; }
 </style>

@@ -1,5 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import topics from "../data/topics.json";
+// Each demo card names its project's research topic (UI audit, 2026-12-03).
+const topicOf = Object.fromEntries(topics.flatMap((t) => t.projects.map((s) => [s, t])));
 
 /**
  * The index is meant to be read, not just clicked through. Each model here
@@ -103,8 +106,8 @@ const models = [
 /**
  * The demos are a different kind of thing from the toys, so they get a section
  * of their own rather than more cards under a disclaimer that says "no number
- * here should be cited". Since 2026-10-11 (Jones) the research demos come
- * first and the teaching toys second, and the page is "Interactives" in the nav (renamed from "Interactive" 2026-10-12). These run on published results, and
+ * here should be cited". The teaching toys come first and the research demos
+ * second (Jones, 2026-12-04; from 2026-10-11 it was the other way round), and the page is "Interactives" in the nav (renamed from "Interactive" 2026-10-12). These run on published results, and
  * each folder's test.mjs checks its numbers against the papers' tables.
  *
  * They live as static pages in public/demos/, built outside this repo
@@ -166,31 +169,7 @@ const demos = [
 
 <Base title="Interactives" wide={true} og="models">
   <p class="subhead">The lab's published results, in a form you can move, and a few small teaching models.</p>
-  <p class="hint"><a href="#papers">From the lab's papers</a> · <a href="#toys">Teaching models</a></p>
-
-  <h2 class="plain" id="papers">From the lab's papers</h2>
-  <p>
-    The research itself does not fit on a web page, but its results can. These
-    demos are built from published SEAR Lab papers, a few to each theme. Their
-    numbers come from the papers' own tables, and tests check them against those
-    tables. Where a paper printed a number that later proved wrong, the demo
-    shows the corrected value and says so.
-  </p>
-
-  <ul class="models demos">
-    {demos.map((d) => (
-      <li>
-        <div class="art"><img src={`/projects/${d.project}/img/thumb.jpg`} alt="" loading="lazy" /></div>
-        <h2><a href={`/demos/${d.slug}/`}>{d.title}</a></h2>
-        <p class="line">{d.line}</p>
-        <p class="thesis">{d.body}</p>
-      </li>
-    ))}
-  </ul>
-  <p class="hint">
-    <a href="/demos/">All seven on one page</a> ·
-    <a href="/projects/">Every SEAR project</a>, with its papers and people
-  </p>
+  <p class="hint"><a href="#toys">Teaching models</a> · <a href="#papers">From the lab's papers</a></p>
 
   <h2 class="plain" id="toys">Teaching models</h2>
   <p class="disclaimer">
@@ -231,8 +210,36 @@ const demos = [
   <p class="hint">
     The real versions of these questions — a mix that is chosen rather than
     given, under capacity limits, lead times and recovery, and models linked
-    so one's answer becomes the next one's input — are the actual research. That work lives in <a href="/research/">Research</a> and in
-    <a href="/projects/">the projects</a>.
+    so one's answer becomes the next one's input — are the actual research. Some of it is below, in <a href="#papers">demos built from the lab's papers</a>; the rest lives in
+    <a href="/research/">Research</a> and <a href="/projects/">the projects</a>.
+  </p>
+
+  <h2 class="plain" id="papers">From the lab's papers</h2>
+  <p>
+    The research itself does not fit on a web page, but its results can. These
+    demos are built from published SEAR Lab papers, a few to each theme. Their
+    numbers come from the papers' own tables, and tests check them against those
+    tables. Where a paper printed a number that later proved wrong, the demo
+    shows the corrected value and says so.
+  </p>
+
+  <ul class="models demos">
+    {demos.map((d) => (
+      <li>
+        <div class="art"><img src={`/projects/${d.project}/img/thumb.jpg`} alt="" loading="lazy" /></div>
+        <h2><a href={`/demos/${d.slug}/`}>{d.title}</a></h2>
+        <p class="line">{d.line}</p>
+        <p class="thesis">{d.body}</p>
+        <p class="where">
+          <a href={`/demos/${d.slug}/#sources`}>Papers</a> ·
+          <a href={`/projects/${d.project}/`}>Project page</a>
+        </p>
+        <p class="where">Topic: <a href={`/research/${topicOf[d.project].slug}/`}>{topicOf[d.project].name}</a></p>
+      </li>
+    ))}
+  </ul>
+  <p class="hint">
+    <a href="/projects/">Every SEAR project</a>, with its papers and people
   </p>
 </Base>
 
@@ -292,6 +299,7 @@ const demos = [
     margin: 0 1.1rem .7rem;
   }
   .models .thesis { margin: 0 1.1rem .6rem; font-size: .96rem; }
+  .models .where { margin: 0 1.1rem .9rem; font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); }
   .models .detail {
     font-family: system-ui, sans-serif;
     font-size: .84rem;
