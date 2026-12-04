@@ -76,6 +76,7 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
 ---
 
 <Base title="Research">
+  <p class="pubs">Papers: <a href="/papers/">every paper on this site</a>, newest first. For the complete, current list, see <a href="https://scholar.google.com/citations?hl=en&user=03RL76wAAAAJ">Google Scholar</a> and <a href="https://orcid.org/0000-0003-0559-4699">ORCID</a>.</p>
   <p>
     The work is organised by three layers of infrastructure. The physical layer
     does the work, the digital layer records and models it, and the institutional
@@ -90,6 +91,8 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
     {layers.map((l, i) => (<>{i > 0 && " · "}<a href={`#${l.id}`}>{l.name}</a></>))}
     {" · "}<a href="/projects/">All projects</a>
     {" · "}<a href="/papers/">All papers</a>
+    {" · "}<a href="https://scholar.google.com/citations?hl=en&user=03RL76wAAAAJ">Google Scholar</a>
+    {" · "}<a href="https://orcid.org/0000-0003-0559-4699">ORCID</a>
     {" · "}<a href="#labs">The labs</a>
   </p>
 
@@ -121,7 +124,7 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
     </section>
   ))}
 
-  <p class="all">Or see <a href="/projects/">every project</a>, or <a href="/papers/">every paper, newest first</a>. The complete publication list is on <a href="https://scholar.google.com/citations?hl=en&user=03RL76wAAAAJ">Google Scholar</a> and <a href="https://orcid.org/0000-0003-0559-4699">ORCID</a>.</p>
+  <p class="all">Or see <a href="/projects/">every project</a>, or <a href="/papers/">every paper, newest first</a>.</p>
 
   <h2 id="labs">The labs</h2>
 
@@ -161,6 +164,7 @@ const lead = (s) => (s.includes(":") ? s.split(":")[0] : s.split(". ")[0]) + "."
 
 <style>
   .jump { font-family: system-ui, sans-serif; font-size: .9rem; }
+  .pubs { font-family: system-ui, sans-serif; font-size: .95rem; border-left: 3px solid var(--accent); padding: .45rem .8rem; background: var(--code-bg); }
   .layer-section { margin-top: 2.2rem; }
   .lead { font-size: 1.02rem; }
   .layer-section .meta { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); margin-top: -.4rem; }
