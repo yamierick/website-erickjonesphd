@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup power screen · Erick C. Jones Jr., PhD, PE</title>
+<meta name="description" content="A SEAR Lab tool: hospitals, dialysis centers, nursing homes, fire and police stations, shelters and other critical facilities in the 16 North Central Texas counties, with social vulnerability, outage history, an estimated critical load and a screening cost for backup power.">
+<link rel="canonical" href="https://www.erickjonesphd.com/demos/backup-power/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../css/demos.css">
+<style>
+  :root { --s0: #a9c3d6; --s1: #4f86b0; --s2: #e09a4f; --s3: #c4412c; }
+  @media (prefers-color-scheme: dark) { :root { --s0: #a9c3d6; --s1: #5f97c4; --s2: #e5a560; --s3: #f06a50; } }
+  .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
+  .panel { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .panel > .takeaway { font-size: 1.08rem; margin: .2rem 0 .6rem; max-width: var(--max); }
+  .output { position: relative; min-width: 0; }
+  .controls select, .controls input[type=search] { width: 100%; margin-top: .25rem; font: .85rem system-ui, sans-serif; padding: .3rem;
+    background: var(--bg); color: var(--text); border: 1px solid var(--rule); border-radius: 4px; box-sizing: border-box; }
+  .controls select:focus-visible, .controls input:focus-visible, .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .check { display: flex; gap: .4rem; align-items: center; font-family: system-ui, sans-serif; font-size: .85rem; margin: .5rem 0 0; }
+  .model .readout div { border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .7rem; }
+  .readout dd small { display: block; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  .map { width: 100%; height: auto; display: block; background: var(--code-bg); border-radius: 6px; margin-top: .6rem; }
+  .map .tract { fill-opacity: .28; stroke: none; }
+  .map .county { fill: none; stroke: var(--muted); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .map .clabel { font: 600 24px system-ui, sans-serif; fill: var(--muted); opacity: .55; pointer-events: none; }
+  .map circle { stroke: var(--bg); stroke-width: .6; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .map circle.off { display: none; }
+  .map circle.sel { stroke: var(--text); stroke-width: 2.5; }
+  .s0 { fill: var(--s0); background: var(--s0); } .s1 { fill: var(--s1); background: var(--s1); }
+  .s2 { fill: var(--s2); background: var(--s2); } .s3 { fill: var(--s3); background: var(--s3); }
+  .sna { fill: var(--muted); background: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-family: system-ui, sans-serif; font-size: .8rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: .35rem; }
+  .sw { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; vertical-align: -1px; margin-right: .3rem; }
+  .legend .sw { margin-right: 0; }
+  .boxhead { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 600; margin: 1rem 0 .3rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .boxhead .reset { font-weight: 400; }
+  .card { border: 1px solid var(--rule); border-radius: 6px; padding: .7rem .9rem; margin-top: .8rem; }
+  .card h3 { font-size: 1rem; margin: 0 0 .1rem; }
+  .card .sub { font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); margin: 0 0 .5rem; }
+  .card dl { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: .25rem .9rem; margin: 0;
+    font-family: system-ui, sans-serif; font-size: .85rem; }
+  .card dt { color: var(--muted); }
+  .card dd { margin: 0; }
+  .card dd small { color: var(--muted); }
+  .table-wrap { overflow-x: auto; max-width: 100%; }
+  table.list { border-collapse: collapse; width: 100%; font-family: system-ui, sans-serif; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  table.list th, table.list td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  table.list td.nm { white-space: normal; min-width: 12rem; }
+  table.list th { font-weight: 600; color: var(--muted); font-size: .74rem; }
+  table.list .n { text-align: right; }
+  table.list tbody tr { cursor: pointer; }
+  table.list tbody tr:hover, table.list tbody tr:focus-visible { background: var(--code-bg); outline: none; }
+  table.list tbody tr.sel { background: var(--code-bg); font-weight: 600; }
+  table.list td small { color: var(--muted); display: block; font-weight: 400; }
+  .small-note { font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+  .rank-note { font-family: system-ui, sans-serif; font-size: .82rem; border-left: 3px solid var(--accent); padding: .3rem .7rem; margin: .6rem 0; }
+  #loading { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); }
+  .caveats { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); padding-left: 1.2rem; }
+  .caveats li { margin: .15rem 0; }
+  table.calib { border-collapse: collapse; font-family: system-ui, sans-serif; font-size: .82rem; }
+  table.calib th, table.calib td { text-align: left; padding: .25rem .6rem; border-bottom: 1px solid var(--rule); }
+  table.calib th { color: var(--muted); font-weight: 600; font-size: .74rem; }
+  table.calib .n { text-align: right; }
+  @media (max-width: 800px) { .controls { display: grid; gap: 0; } .model.out-first .output { order: -1; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">Erick C. Jones Jr., PhD, PE</a>
+  <nav><a href="/about/">About</a><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="/teaching/">Teaching</a><a href="/resources/">Resources</a><a href="/interactive/">Interactives</a><a href="/beyond/">Beyond</a></nav>
+</header>
+<main class="wide">
+<article>
+  <p class="tool-tag">SEAR Lab tool</p>
+  <h1>Backup power screen: which North Texas critical facilities might need backup power?</h1>
+  <p class="subhead">Hospitals, dialysis centers, nursing homes, fire and police stations, shelters and wastewater plants, in the 16 North
+  Central Texas counties.</p>
+  <p class="note-published"><strong>What you can do here:</strong> find critical facilities in the 16 North Central Texas Council of
+  Governments (NCTCOG) counties, and see for each one its neighborhood's social vulnerability, its county's outage history, an estimated
+  critical load, and a screening cost for backup power. Filter by kind of facility or county, sort by any one column, and click a
+  facility for its details. The state's Texas Backup Power Package Program (16 TAC §25.513) will help pay for backup power at
+  facilities like these; applications are not open yet (December 2026).</p>
+
+  <section class="panel" id="screen">
+    <p class="takeaway" id="takeaway">The 16 NCTCOG counties have about 2,500 facilities of the kinds this screen covers: 906 emergency
+    shelters, 564 fire or EMS stations, 262 nursing homes, 218 police stations, 181 hospitals, 155 dialysis centers, 117 wastewater
+    plants and 84 HUD senior housing properties. About 510 of them are in the most vulnerable quarter of census tracts.</p>
+    <p class="takeaway">So far, costs are estimated for 774 hospitals, dialysis centers and fire or EMS stations: a midpoint of about
+    $734 million for backup power (range $670–770 million), of which the program's grant cap would cover at most about $86 million.
+    Costs for nursing homes, police stations, shelters and senior housing are coming.</p>
+    <p class="rank-note">Ranking is ours, for outreach. The PUCT reviews applications first come, first served, and does not weigh
+    vulnerability or outage history.</p>
+    <div class="model out-first">
+      <div class="controls">
+        <fieldset>
+          <legend>Facilities</legend>
+          <label for="kind">Kind
+            <select id="kind"><option value="">All kinds</option></select></label>
+          <label for="county">County
+            <select id="county"><option value="">All 16 counties</option></select></label>
+          <label class="check"><input type="checkbox" id="top"> Most vulnerable quarter of census tracts only</label>
+          <label for="q">Find by name or city
+            <input type="search" id="q" placeholder="e.g. Parkland or Denton" autocomplete="off"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Sort by</legend>
+          <select id="sort" aria-label="Sort by"></select>
+          <p class="hint">One column at a time. There is no combined score: each column stands on its own.</p>
+        </fieldset>
+        <div class="actions">
+          <button type="button" class="reset js-reset">Reset</button>
+          <button type="button" class="reset js-share">Copy link</button>
+        </div>
+      </div>
+      <div class="output">
+        <p id="loading">Loading the facilities…</p>
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+        <svg class="map" id="map" role="img" aria-labelledby="map-title"><title id="map-title">Critical facilities in the 16 NCTCOG counties, coloured by social vulnerability</title>
+          <g id="base"></g><g id="pts"></g></svg>
+        <ul class="legend" id="legend"></ul>
+        <p class="small-note">Shading and dots both show the census tract on the CDC/ATSDR Social Vulnerability Index (percentile).
+        Each dot is a facility.</p>
+        <div class="card" id="card" hidden></div>
+        <p class="boxhead"><span id="list-head">Facilities</span></p>
+        <div class="table-wrap"><table class="list" id="list"></table></div>
+        <p><button type="button" class="reset" id="more" hidden>Show 25 more</button></p>
+      </div>
+    </div>
+  </section>
+
+  <h2>What this is, and what it is not</h2>
+  <ul class="caveats">
+    <li><strong>Ranking is ours, for outreach.</strong> The PUCT reviews applications first come, first served, and does not weigh
+    vulnerability or outage history. Program: Texas Backup Power Package Program, 16 TAC §25.513. Applications are not open yet
+    (December 2026).</li>
+    <li><strong>Costs are screening estimates</strong> calibrated against NREL REopt runs on a sample of facilities. They are not
+    designs or quotes. REopt picks more solar than a minimum system, so these costs run above the bare minimum. Where a kind of facility
+    is not calibrated yet, the page says "cost not estimated yet". Costs for these facility types are coming: nursing homes, police
+    stations, shelters and senior housing.</li>
+    <li><strong>Program grant, at most:</strong> the program's cap of $500 per kW of critical load, and no more than the top of the cost
+    range where there is one. It needs only the load, so it is shown even where the cost is not estimated yet.</li>
+    <li><strong>Critical load</strong> is half of the estimated peak (REopt's default), capped at the program's 2.5 MW. It is not
+    estimated for wastewater plants or for facilities with no matching building. A note marks hospitals and dialysis centers whose
+    matched building is far from a typical size.</li>
+    <li><strong>NOx is an upper bound:</strong> 48 hours at full critical load, at the federal limit for new emergency gas engines
+    (40 CFR 60 Subpart JJJJ).</li>
+    <li><strong>Outage history is county-wide,</strong> not the facility's own (ORNL EAGLE-I, 2018–2025).</li>
+    <li><strong>Senior housing is not on the program's list.</strong> It qualifies only if a city or county designates it.</li>
+    <li><strong>"Generator on record"</strong> comes from FEMA's shelter data only. Elsewhere it is unknown, not "no".</li>
+    <li><strong>Not covered:</strong> drinking-water plants, cooling centres, urgent care and health departments. There is no public
+    location dataset for them.</li>
+  </ul>
+
+  <h2>How the costs are calibrated</h2>
+  <p class="hint">For each calibrated kind, the ratio of the REopt cost to the screening cost on a sample of facilities.</p>
+  <div class="table-wrap"><table class="calib" id="calib"></table></div>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="sources">
+    <li>Facilities: HIFLD hospitals (via Penn State PASDA); CMS nursing homes and dialysis facilities; USGS National Structures (fire,
+    EMS and police stations); FEMA National Shelter System; EPA Facility Registry Service (wastewater plants); HUD assisted
+    multifamily housing.</li>
+    <li>Outages: ORNL EAGLE-I, 2018–2025, by county. Hazard: FEMA National Risk Index, by census tract. Social vulnerability:
+    CDC/ATSDR Social Vulnerability Index 2022, by census tract.</li>
+    <li>Buildings and loads: Microsoft building footprints (ODbL); NREL ComStock; NREL REopt.</li>
+    <li>Program: Public Utility Commission of Texas, Texas Backup Power Package Program, 16 TAC §25.513.</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): backup power screen, version 0.2.0. <a
+    href="https://github.com/sear-labs/tx-backup-power-screen">Code (MIT licence)</a>, commit 541f5ae.</li>
+  </ol>
+</article>
+</main>
+<footer class="site-footer">
+  <p><a href="mailto:erick.jones@uta.edu">erick.jones@uta.edu</a> · <a href="https://scholar.google.com/citations?hl=en&amp;user=03RL76wAAAAJ">Google Scholar</a> · <a href="https://www.linkedin.com/in/erickjones2/">LinkedIn</a> · <a href="https://github.com/yamierick">GitHub</a> · <a href="https://searlab.uta.edu/">SEAR Lab</a></p>
+  <p class="constellation">Professional site · <a href="https://engineerliving.com">Engineer Living (ideas &amp; writing)</a> · <em>The Friction Deficit</em> (fiction, coming soon)</p>
+</footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
