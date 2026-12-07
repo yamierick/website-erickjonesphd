@@ -100,6 +100,17 @@ function drawLegend() {
   $("#nb-credit").hidden = !state.nb;
 }
 
+/** Extra rows while a transportation measure is shown (o: tract, area or summary with tf/ts/tk/ht or long names). */
+function transportRows(o) {
+  if (!METRICS[state.show].transport) return [];
+  const tf = o.tf ?? o.transport, ts = o.ts ?? o.transportSP, tk = o.tk ?? o.transportCost, ht = o.ht ?? o.homePlus;
+  return [
+    ["Transportation, family at 80% AMI", pct(tf), tk != null ? `about ${usd(Math.round(tk / 100) * 100)} a year (modelled)` : "modelled"],
+    ["Transportation, single parent at 50% AMI", pct(ts), "modelled"],
+    ["Home + transportation", pct(ht), "low-income home energy (2022) + family at 80% AMI"],
+  ];
+}
+
 function readout(dl, rows) {
   dl.innerHTML = rows.map(([k, v, s]) => `<div><dt>${k}</dt><dd>${v}${s ? `<small>${s}</small>` : ""}</dd></div>`).join("");
 }
@@ -116,6 +127,7 @@ function drawReadout() {
     ["Weatherizing would save", s.weatherize != null ? usd(s.weatherize) + " a year" : "no data", "per low-income home, on average"],
     ["A heat pump would save", s.heatpump != null ? usd(s.heatpump) + " a year" : "no data", "per low-income home, on average"],
     ["Tax-credit apartment properties", num(s.taxCredit), "HUD's list"],
+    ...transportRows(s),
   ]);
   const t = state.tract && byId.get(state.tract);
   $("#tract-box").hidden = !t;
@@ -128,6 +140,7 @@ function drawReadout() {
       ["Weatherizing would save", t.wx != null ? usd(t.wx) + " a year" : "no data", "per low-income home"],
       ["A heat pump would save", t.hp != null ? usd(t.hp) + " a year" : "no data", "per low-income home"],
       ["Tax-credit apartment properties", num(t.tc), ""],
+      ...transportRows(t),
     ]);
     $("#tract-geoid").textContent = `Tract ID ${t.id}`;
   }
@@ -161,6 +174,7 @@ function drawReadout() {
         ["Spending more than 6%", num(a.a6), a.li ? `${Math.round(100 * a.a6 / a.li)}% of low-income households` : ""],
         ["Weatherizing would save", a.wx != null ? usd(a.wx) + " a year" : "no data", "per low-income home"],
         ["A heat pump would save", a.hp != null ? usd(a.hp) + " a year" : "no data", "per low-income home"],
+        ...transportRows(a),
       ]);
       $("#nb-note").textContent = a.st
         ? `These figures are for census tract ${tractNo(a.st)}, which contains this neighborhood.`
@@ -185,7 +199,7 @@ function drawList() {
 
 function render() {
   document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", !state.county && !state.place && b.dataset.v === state.view));
-  document.querySelectorAll("#show button").forEach((b) => b.classList.toggle("on", b.dataset.v === state.show));
+  document.querySelectorAll("#show button, #show-t button").forEach((b) => b.classList.toggle("on", b.dataset.v === state.show));
   $("#county").value = state.county;
   $("#lihtc").checked = state.lihtc;
   $("#nbcheck").checked = state.nb;
@@ -241,7 +255,7 @@ function loadPlaces() {
 
 function wire() {
   $("#view").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set({ view: b.dataset.v, county: "", tract: "", place: "" }); });
-  $("#show").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set({ show: b.dataset.v }); });
+  for (const id of ["#show", "#show-t"]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set({ show: b.dataset.v }); });
   $("#county").addEventListener("change", (e) => {
     const c = e.target.value;
     const keep = state.tract && byId.get(state.tract)?.c === c;

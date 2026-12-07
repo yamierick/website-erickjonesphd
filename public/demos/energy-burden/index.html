@@ -117,6 +117,15 @@
             <button type="button" data-v="weatherize">Weatherizing saves</button>
             <button type="button" data-v="heatpump">Heat pump saves</button>
           </div>
+          <p class="hint" style="margin-top:.6rem"><strong>Transportation cost (modelled, HUD/DOT Location Affordability Index, 2012–2016 data)</strong></p>
+          <div class="seg wrap" id="show-t">
+            <button type="button" data-v="transport">Family at 80% AMI</button>
+            <button type="button" data-v="transportSP">Single parent at 50% AMI</button>
+            <button type="button" data-v="homePlus">Home + transportation</button>
+          </div>
+          <p class="hint">These are modelled households, the same in every tract, so differences show the effect of place, not of who
+          lives there. "Home + transportation" adds the home energy burden of low-income households (2022) to the transportation share
+          for a modelled family at 80% of area median income: two different households and years.</p>
           <label class="check"><input type="checkbox" id="lihtc"> Show tax-credit apartment properties</label>
           <label class="check"><input type="checkbox" id="nbcheck"> Show neighborhood association areas (Dallas, Fort Worth, Arlington)</label>
           <p class="hint">With neighborhoods shown, a click inside one picks the neighborhood rather than the tract.</p>
@@ -169,6 +178,9 @@
     <li>Tract figures are averages: some homes in a tract spend far more than the average, some far less.</li>
     <li>"Low-income" means at or below 80% of the area's median income. The 6% line is a common benchmark for an unaffordable energy bill.</li>
     <li>For a tax-credit property, the share of income and savings are its census tract's, labelled "in this neighborhood"; they are not measured for the building.</li>
+    <li>Transportation figures are modelled by the HUD/DOT Location Affordability Index from 2012–2016 survey data on 2010 tracts,
+    carried to 2020 tracts by where homes are. They describe typical households, not the people who live in each tract, and run about
+    four times the size of home energy costs.</li>
     <li>Neighborhood figures split each tract's numbers by where homes are (2020 census blocks). Where nearly all of an area's homes sit in one tract, the figures are that tract's. Association areas can overlap.</li>
   </ul>
 
@@ -178,6 +190,7 @@
     <li>National Renewable Energy Laboratory, ResStock (2025): savings from weatherization and heat-pump upgrades.</li>
     <li>U.S. Department of Housing and Urban Development, Low-Income Housing Tax Credit database: tax-credit apartment properties.</li>
     <li>U.S. Census Bureau, census tract boundaries (simplified for the web) and 2020 census block housing counts; place and ZIP code (ZCTA) boundaries for search.</li>
+    <li>HUD/DOT Location Affordability Index v3: modelled transportation costs, by census tract.</li>
     <li>Neighborhood boundaries: City of Fort Worth, Neighborhood Organizations (CC BY 4.0); City of Dallas, Neighborhood and Homeowner Associations; City of Arlington, Neighborhoods.</li>
     <li>Combined by the SEAR Lab, University of Texas at Arlington (2026).</li>
   </ol>
