@@ -69,12 +69,12 @@
         .axes({ xt: [0, 0.5, 1], yt: cs.map((_, i) => i), xl: "share of world mine output", xfmt: (v) => pct(v, 0), yfmt: (i) => cs[cs.length - 1 - i].name });
       cs.slice().reverse().forEach((c, i) => g.rect(0, i - 0.32, c.total / M.world, i + 0.32, "bar").text(c.total / M.world, i, pct(c.total / M.world, 0), { dx: 6, dy: 4, cls: "strong" }));
       root.querySelector("[data-mines]").innerHTML = g.svg(`${M.name}: the largest mining countries' shares of world output.`);
-      // Where the paper's printed HHI was corrected, show the corrected value, as the demo does.
+      // Current value only (Jones, 2026-12-06), as the demo does.
       const hhi = M.hhiCorrected ?? M.hhi, band = DATA.HHI_BANDS.find((b) => hhi <= b.max);
       root.querySelector("[data-walk]").innerHTML = readout([
         ["World mine output (2024)", `${fmt(M.world, 0)} ${M.unit}`],
         ["Top country", `${cs[0].name}, ${pct(cs[0].total / M.world, 0)}`],
-        ["Concentration (HHI)", `${fmt(hhi, 0)}: ${band ? band.label.toLowerCase() : ""}${M.hhiCorrected ? ` (corrected; printed ${fmt(M.hhi, 0)})` : ""}`],
+        ["Concentration (HHI)", `${fmt(hhi, 0)}: ${band ? band.label.toLowerCase() : ""}`],
       ]) + `<p class="sx-say"><strong>Refining:</strong> ${M.hub}</p><p class="meta">Source: Akhter, Palli, Walanjuwani and Jones (2026), <em>Commodities</em> 5(1), ${M.tables}.
         More in the <a href="/demos/mineral-supply-chains/">mineral supply chains demo</a>.</p>`;
     }

@@ -239,10 +239,6 @@ main.wide { max-width: 62rem; }
 .chart .strong { fill: var(--text); font-weight: 600; }
 .readout dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .readout dd { margin: .1rem 0 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--text); }
-.correction {
-  font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted);
-  border-left: 3px solid #c2410c; padding: .2rem 0 .2rem .7rem; margin: .6rem 0;
-}
 .behind { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
 .behind a {
   display: inline-block; font-family: system-ui, sans-serif; font-size: .85rem;

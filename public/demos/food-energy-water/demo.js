@@ -8,7 +8,7 @@ import {
 import {
   COOPT, SIZES, SIZE_LABEL, PLANS, PLAN_LABEL, PLAN_SHORT, CLIMATES, CLIMATE_LABEL,
   BELIEFS, BELIEF_LABEL, BELIEF_PROB, PRECIP_PCT, PRECIP_LEVELS_IN, PRECIP_MEAN_IN,
-  PROFIT_BY_CLIMATE, VALUES, PROFIT,
+  PROFIT_BY_CLIMATE, REPO_VALUES, PROFIT,
 } from "./data.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -203,19 +203,19 @@ function drawFarm() {
     s1.appendChild(el("text", { x: narrow ? L1 + 5 : L1 - 10, y: labY, "text-anchor": narrow ? "start" : "end", "font-size": 12, class: "strong" }, VALUE_LABEL[key]));
     const barTop = narrow ? top + 18 : top + rowH / 2 - 15;
     [belief, other].forEach((bl, j) => {
-      const v = VALUES[bl][key];
+      const v = REPO_VALUES[bl][key];
       const w = Math.max(1.5, x(v) - x(0));
       const yb = barTop + j * 14;
       const sel = bl === belief;
       const rect = el("rect", { x: x(0), y: yb, width: w, height: 12, rx: 3, fill: bl === "ep" ? "var(--c-blue)" : "var(--c-orange)", "fill-opacity": sel ? 0.95 : 0.35 });
       rect.appendChild(el("title", {}, `${BELIEF_LABEL[bl]}: ${usdCents(v)}`));
       s1.appendChild(rect);
-      const star = key === "vss" && bl === "dml" ? "*" : "";
-      s1.appendChild(el("text", { x: x(0) + w + 5, y: yb + 10, "font-size": 11, class: sel ? "strong" : "" }, (v < 1000 ? usdCents(v) : usd(v)) + star));
+      s1.appendChild(el("text", { x: x(0) + w + 5, y: yb + 10, "font-size": 11, class: sel ? "strong" : "" }, (v < 1000 ? usdCents(v) : usd(v))));
     });
   });
   s1.appendChild(el("line", { x1: x(0), x2: x(0), y1: T1, y2: H1 - B1, stroke: "var(--muted)" }));
-  const V = VALUES[belief];
+  // Current values only (Jones, 2026-12-06): Table 4 as the paper's public code gives it today.
+  const V = REPO_VALUES[belief];
   $("#farm-values-desc").textContent = `${BELIEF_LABEL[belief]}: knowing the climate is worth ${usd(V.evkc)}, also knowing the weather ${usd(V.evkw)}, hedging over planning for the average climate ${usdCents(V.vss)}.`;
 
   // Chart 2: rainfall distributions (Table 1).
@@ -282,7 +282,7 @@ function drawFarm() {
     ["Expected profit, hedged plan", usdM(E.stoch), `25 years; ${usdM(E.pi)} with perfect foresight`],
     ["Knowing the climate", usd(V.evkc), `of ${usd(V.evpi)} for perfect information`],
     ["Also knowing the weather", usd(V.evkw), "given the climate"],
-    ["Hedging vs average plan", belief === "dml" ? `${usdCents(V.vss)}<span class="star">*</span>` : usdCents(V.vss), belief === "dml" ? "published; the public code gives $964.89" : "planning for the average climate is almost as good"],
+    ["Hedging vs average plan", usdCents(V.vss), belief === "dml" ? "over planning for the average climate" : "planning for the average climate is almost as good"],
     [`If ${CLIMATE_LABEL[clim].toLowerCase()} arrives`, usdM(cv.hedgedProfit), `hedged plan; knowing it: ${usdM(cv.knownProfit)}`],
     ["Cost of the wrong plan", usd(cv.shortfall), `in the ${CLIMATE_LABEL[clim].toLowerCase()} climate`],
   ]);

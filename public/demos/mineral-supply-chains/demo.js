@@ -76,14 +76,10 @@ function drawHHI() {
     const g = el("g", { opacity: sel ? 1 : 0.55 });
     g.appendChild(el("text", { x: L - 8, y: y + 15, "text-anchor": "end", "font-size": 12, class: sel ? "strong" : "" }, r.name));
     const bandId = HHI_BANDS.find((b) => r.value < b.max).id;
-    if (r.corrected) {
-      g.appendChild(tip(el("rect", { x: x(0), y: y + 4, width: x(r.published) - x(0), height: rowH - 9,
-        fill: "none", stroke: "var(--muted)", "stroke-dasharray": "4 3" }), `Published in Table 13: ${fmt(r.published)}`));
-    }
     g.appendChild(tip(el("rect", { x: x(0), y: y + 4, width: x(r.value) - x(0), height: rowH - 9, rx: 2,
       fill: `var(--band-${bandId})`, opacity: sel ? 0.9 : 0.6 }), `${r.name}: ${fmt(r.value)}`));
     g.appendChild(el("text", { x: x(r.value) + 5, y: y + 15, "font-size": 11,
-      class: sel ? "strong" : "" }, r.corrected ? `${fmt(r.value)} (printed ${fmt(r.published)})` : fmt(r.value)));
+      class: sel ? "strong" : "" }, fmt(r.value)));
     svg.appendChild(g);
   });
 }
@@ -148,11 +144,9 @@ function renderP1() {
   drawHHI();
   drawCompanies(v);
   drawCountries(v);
-  $("#cobalt-note").hidden = false;
-  $("#cobalt-note").style.fontWeight = state.m === "co" ? "600" : "";
   $("#hub").textContent = `Where the ore goes: ${v.hub}`;
   readout($("#r1"), [
-    ["Concentration (HHI)", fmt(v.hhi), v.band.label + (v.corrected ? "; corrected" : "")],
+    ["Concentration (HHI)", fmt(v.hhi), v.band.label],
     ["Largest company", `${v.top.share.toFixed(1)}%`, v.top.name],
     ["Top three companies", `${v.top3Share.toFixed(0)}%`, "of world output"],
     ["Largest producer", `${v.topCountry.shareOfWorld.toFixed(0)}%`, `${v.topCountry.name}, ${fmtProd(v.topCountry.total, v.unit)} of ${fmtProd(v.world, v.unit)}`],
