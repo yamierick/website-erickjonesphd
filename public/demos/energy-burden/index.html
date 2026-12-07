@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neighborhood and apartment screen · Erick C. Jones Jr., PhD, PE</title>
+<meta name="description" content="A SEAR Lab tool: for every Texas census tract, how much of their income low-income households spend on home energy, how many spend more than 6%, and what weatherizing or a heat pump would save them.">
+<link rel="canonical" href="https://www.erickjonesphd.com/demos/energy-burden/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../css/demos.css">
+<style>
+  /* Two sequential ramps: warm for burden and households, cool for savings. Dark mode runs dark-to-bright. */
+  :root {
+    --w0: #fdf3d0; --w1: #fbd58a; --w2: #f6a75a; --w3: #e8743b; --w4: #c9472b; --w5: #8f2a1f;
+    --c0: #e6f2ef; --c1: #b5dcd2; --c2: #7cc0b0; --c3: #3f9c8a; --c4: #1d7566; --c5: #0d4f45;
+    --nodata: #d6d3d1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --w0: #3a2a1a; --w1: #6b3f1f; --w2: #9c5424; --w3: #cf6f2c; --w4: #ef9a4a; --w5: #ffc98a;
+      --c0: #1a2f2b; --c1: #1f4a42; --c2: #2b6d60; --c3: #3c9282; --c4: #5fb8a5; --c5: #9fe0cf;
+      --nodata: #44403c;
+    }
+  }
+  .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
+  .panel { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .panel > .takeaway { font-size: 1.08rem; margin: .2rem 0 .6rem; max-width: var(--max); }
+  .output { position: relative; min-width: 0; }
+  .seg.wrap { flex-wrap: wrap; }
+  .seg.wrap button { flex: 1 0 45%; }
+  .seg button:focus-visible, .reset:focus-visible, .controls select:focus-visible, .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls select { width: 100%; margin-top: .25rem; font: .85rem system-ui, sans-serif; padding: .3rem;
+    background: var(--bg); color: var(--text); border: 1px solid var(--rule); border-radius: 4px; }
+  .check { display: flex !important; gap: .45rem; align-items: flex-start; }
+  .map { width: 100%; height: auto; display: block; background: transparent; touch-action: manipulation; }
+  .map #tracts path { stroke: none; cursor: pointer; }
+  .map.zoomed #tracts path { stroke: var(--bg); stroke-width: .5; vector-effect: non-scaling-stroke; }
+  .map #tracts path.dim { opacity: .22; }
+  .map #lihtc-layer path { fill: none; stroke: var(--text); stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .map .selp { fill: none; stroke: var(--text); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .legend { margin-top: .4rem; }
+  .legend .sw { border-radius: 2px; }
+  .legend .sw.lihtc { background: none; border: 1.5px solid var(--text); }
+  .model .readout div { border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .7rem; }
+  .readout dd small { display: block; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  .boxhead { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 600; margin: 1rem 0 .3rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .boxhead .reset { font-weight: 400; }
+  .geoid { font-family: system-ui, sans-serif; font-size: .74rem; color: var(--muted); margin: .3rem 0 0; }
+  .area-line { font-size: 1rem; margin: .6rem 0 0; }
+  #loading { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); }
+  .table-wrap { overflow-x: auto; max-width: 100%; }
+  table.list { border-collapse: collapse; width: 100%; font-family: system-ui, sans-serif; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  table.list th, table.list td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  table.list th { font-weight: 600; color: var(--muted); font-size: .74rem; }
+  table.list .n { text-align: right; }
+  table.list tr.on td { background: var(--code-bg); }
+  table.list button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  .caveats { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); padding-left: 1.2rem; }
+  .caveats li { margin: .15rem 0; }
+  @media (max-width: 800px) {
+    .controls { display: grid; gap: 0; }
+    .model.map-first .output { order: -1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">Erick C. Jones Jr., PhD, PE</a>
+  <nav><a href="/about/">About</a><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="/teaching/">Teaching</a><a href="/resources/">Resources</a><a href="/interactive/">Interactives</a><a href="/beyond/">Beyond</a></nav>
+</header>
+<main class="wide">
+<article>
+  <p class="tool-tag">SEAR Lab tool</p>
+  <h1>Neighborhood and apartment screen: where home energy bills weigh most</h1>
+  <p class="subhead">Which Texas neighborhoods spend the biggest share of their income on home energy, and what would fixing their homes save?</p>
+  <p class="note-published"><strong>What you can do here:</strong> pick a county, or all of Texas or North Texas, and see for each
+  census tract how much of their income low-income households spend on electricity and gas, how many spend more than 6%, and
+  what weatherizing or a heat pump would save them each year. Click a tract for its numbers, or use the list of tracts to start
+  with. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
+
+  <section class="panel" id="screen">
+    <p class="takeaway">About 4.2 million Texas households are low-income. On average they spend 6.3% of their income on home
+    energy, and about 2 million of them spend more than 6%. Weatherizing one of their homes would save about $270 a year.</p>
+    <div class="model map-first">
+      <div class="controls">
+        <fieldset>
+          <legend>Where</legend>
+          <div class="seg wrap" id="view">
+            <button type="button" data-v="texas">All of Texas</button>
+            <button type="button" data-v="nctcog">North Texas</button>
+          </div>
+          <label for="county">Or pick a county
+            <select id="county"><option value="">(none)</option></select>
+          </label>
+          <p class="hint">North Texas is the 16 counties of the North Central Texas Council of Governments (NCTCOG).</p>
+        </fieldset>
+        <fieldset>
+          <legend>Show</legend>
+          <div class="seg wrap" id="show">
+            <button type="button" data-v="burden">Share of income</button>
+            <button type="button" data-v="above6">Spending &gt;6%</button>
+            <button type="button" data-v="weatherize">Weatherizing saves</button>
+            <button type="button" data-v="heatpump">Heat pump saves</button>
+          </div>
+          <label class="check"><input type="checkbox" id="lihtc"> Outline tracts with tax-credit apartments</label>
+        </fieldset>
+        <div class="actions">
+          <button type="button" class="reset js-reset">Reset</button>
+          <button type="button" class="reset js-share">Copy link</button>
+        </div>
+      </div>
+      <div class="output" id="map-wrap">
+        <p id="loading">Loading the map (about 1 MB)…</p>
+        <svg class="map" id="map" role="img" aria-labelledby="map-title"><title id="map-title">Map of Texas census tracts</title>
+          <g id="tracts"></g><g id="lihtc-layer" style="display:none"></g><g id="sel-layer"></g></svg>
+        <div class="legend" id="legend"></div>
+        <p class="area-line" id="area-line"></p>
+        <p class="boxhead" id="area-name">Texas</p>
+        <dl class="readout" id="area" aria-live="polite"></dl>
+        <div id="tract-box" hidden>
+          <p class="boxhead"><span id="tract-name"></span> <button type="button" class="reset" id="clear-tract">Clear</button></p>
+          <dl class="readout" id="tract" aria-live="polite"></dl>
+          <p class="geoid" id="tract-geoid"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="start">
+    <h2>Where to start in <span id="list-where">Texas</span></h2>
+    <p class="lede">The ten tracts with the most low-income households spending more than 6% of their income on home energy.
+    Click a tract to find it on the map.</p>
+    <div class="table-wrap"><table class="list" id="list"></table></div>
+  </section>
+
+  <h2>Read these numbers with care</h2>
+  <ul class="caveats">
+    <li>Savings are estimates for typical homes of each type, scaled to what these households spend.</li>
+    <li>Real savings vary from home to home.</li>
+    <li>Tract figures are averages: some homes in a tract spend far more than the average, some far less.</li>
+    <li>"Low-income" means at or below 80% of the area's median income. The 6% line is a common benchmark for an unaffordable energy bill.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="sources">
+    <li>U.S. Department of Energy, Low-Income Energy Affordability Data (LEAD) Tool, 2022 update: household energy spending and income, by census tract.</li>
+    <li>National Renewable Energy Laboratory, ResStock (2025): savings from weatherization and heat-pump upgrades.</li>
+    <li>U.S. Department of Housing and Urban Development, Low-Income Housing Tax Credit database: tax-credit apartment properties.</li>
+    <li>U.S. Census Bureau, census tract boundaries (simplified for the web).</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026).</li>
+  </ol>
+</article>
+</main>
+<footer class="site-footer">
+  <p><a href="mailto:erick.jones@uta.edu">erick.jones@uta.edu</a> · <a href="https://scholar.google.com/citations?hl=en&amp;user=03RL76wAAAAJ">Google Scholar</a> · <a href="https://www.linkedin.com/in/erickjones2/">LinkedIn</a> · <a href="https://github.com/yamierick">GitHub</a> · <a href="https://searlab.uta.edu/">SEAR Lab</a></p>
+  <p class="constellation">Professional site · <a href="https://engineerliving.com">Engineer Living (ideas &amp; writing)</a> · <em>The Friction Deficit</em> (fiction, coming soon)</p>
+</footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
