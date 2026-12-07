@@ -1,5 +1,5 @@
 // Home upgrade calculator: inputs, readout and the monthly charts. All math is in model.js and runs in the browser.
-import { defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
+import { solarExample, solarEstimate, solarBill, defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
   num, usd, DEFAULTS, parseState, serializeState, suggestedGasArea } from "./model.js";
 
 const $ = (s) => document.querySelector(s);
@@ -14,7 +14,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-let calc, rows, tariffs, T, known, state, prices, urlTimer, nctcog;
+let calc, rows, tariffs, T, known, state, prices, urlTimer, nctcog, solar;
 
 const gasArea = () => state.gas || suggestedGasArea(state.fips);
 // Public source names for the tariff records (the records' own source notes are written for the analysts).
@@ -71,6 +71,7 @@ function render() {
   $("#allelec-wrap").hidden = !can; $("#allelec").checked = can && prices.allElectric;
   $("#gasfixed-wrap").hidden = !(can && prices.allElectric); $("#allelec-line").hidden = true;
   $("#none").hidden = !!r; $("#readout").hidden = !r;
+  for (const id of ["#solar-head", "#solar-out", "#solar-note"]) $(id).hidden = true;
   if (!r) {
     const h = calc.housing_types.find((x) => x.key === state.housing).label.toLowerCase();
     const f = calc.fuels.find((x) => x.key === state.fuel).label.toLowerCase();
@@ -95,6 +96,7 @@ function render() {
     $("#allelec-line").textContent = `If the home also gives up gas entirely, it stops paying the $${num(p.gasFixed, 2)} monthly gas charge `
       + `(up to $${num(b.fixed, 2)} a year). Its water heater and stove would then run on electricity, which isn't counted here, so the real saving is lower.`;
   }
+  renderSolar(r, p);
   $("#basis").innerHTML = `Based on ${esc(basis(r))}.` + (r.low_sample ? ' <span class="flag">small sample</span>' : "");
   const dfw = nctcog.has(r.fips);
   $("#fixed-note").textContent = (dfw ? "" : `The prices are Dallas–Fort Worth defaults: enter your own utility's prices for ${r.county} County. `)
@@ -110,6 +112,28 @@ function render() {
   }
   clearTimeout(urlTimer);
   urlTimer = setTimeout(() => history.replaceState(null, "", location.pathname + serializeState(state) + location.hash), 150);
+}
+
+function renderSolar(r, p) {
+  const ex = solarExample(solar, r.fips, r.housing, r.fuel, r.measure, state.batt);
+  $("#solar-na").hidden = !!ex || !solar; $("#solar-in").hidden = !ex;
+  $("#solar").checked = state.solar === "1"; $("#solar-opts").hidden = !(ex && state.solar === "1");
+  document.querySelectorAll("#batt button").forEach((b) => b.classList.toggle("on", b.dataset.v === state.batt));
+  if (document.activeElement !== $("#kw")) $("#kw").value = state.kw;
+  if (document.activeElement !== $("#credit")) $("#credit").value = prices.credit;
+  if (!ex || state.solar !== "1") return;
+  const est = solarEstimate(ex, Number(state.kw), solar.kw), sb = solarBill(r, est, p, prices.credit);
+  $("#kw-note").textContent = est.exact ? `${solar.counties[r.fips][0]} County: about ${num(solar.counties[r.fips][1])} kWh a year per kW.`
+    : `Approximate: scaled from a ${solar.kw} kW system, ${est.kw > solar.kw ? "counting the extra output as sent to the grid" : "keeping its share used at home"}, so home use is on the low side.`;
+  const rowsS = [
+    [`Rooftop solar, ${num(est.kw, est.kw % 1 ? 1 : 0)} kW${est.exact ? "" : " (approximate)"}`, `makes ${num(est.pv)} kWh a year`,
+      `${num(est.used)} used at home, ${num(est.exported)} sent to the grid` + (est.lost >= 0.5 ? `, ${num(est.lost)} lost charging and discharging the battery` : "")],
+    ["Solar saves", `${dollars(sb.solar)} a year`, `on top of the upgrade` + (prices.credit > 0 ? `, including ${usd(sb.credit)} credit for power sent to the grid` : ", with no credit for power sent to the grid")],
+    ["Upgrade plus solar", `${dollars(sb.total)} a year`, `${num(r.base_kwh)} → ${num(est.gridAfter)} kWh bought a year` + (r.base_therms || r.post_therms ? ", gas saving included" : ""), "total"],
+  ];
+  $("#solar-out").innerHTML = rowsS.map(([k, v, s, cls]) => `<div${cls ? ` class="${cls}"` : ""}><dt>${k}</dt><dd>${v}<small>${s}</small></dd></div>`).join("");
+  $("#solar-note").textContent = `${solar.caveat} Savings only: the cost of the panels${state.batt !== "0" ? " and battery" : ""} is not included.`;
+  for (const id of ["#solar-head", "#solar-out", "#solar-note"]) $(id).hidden = false;
 }
 
 function drawMonthly(svg, before, after, title) {
@@ -145,7 +169,7 @@ function set(next) {
   state = next; render();
 }
 const gasDefaults = (area) => { const d = defaultPrices(tariffs, area); return { gasFixed: d.gasFixed, gasPerCcf: d.gasPerCcf }; };
-const freshPrices = () => ({ ...defaultPrices(tariffs, gasArea()), elecSource: defaultElecId(tariffs) });
+const freshPrices = () => ({ ...defaultPrices(tariffs, gasArea()), elecSource: defaultElecId(tariffs), credit: 0 });
 
 function init() {
   const fill = (sel, opts) => { $(sel).innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); };
@@ -185,6 +209,15 @@ function init() {
     render();
   });
   $("#allelec").addEventListener("change", (e) => { prices = { ...prices, allElectric: e.target.checked }; render(); });
+  $("#solar").addEventListener("change", (e) => set({ ...state, solar: e.target.checked ? "1" : "" }));
+  $("#batt").addEventListener("click", (e) => { const v = e.target.closest("button")?.dataset.v; if (v) set({ ...state, batt: v }); });
+  $("#kw").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    if (v >= 1 && v <= 20 && Math.round(v * 2) === v * 2) set({ ...state, kw: String(v) });
+  });
+  $("#credit").addEventListener("input", (e) => {
+    const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= 0 && v <= 50) { prices = { ...prices, credit: v }; render(); }
+  });
   for (const [id, k] of [["elec", "elecRate"], ["delivery", "deliveryPerKwh"], ["gasrate", "gasPerCcf"], ["gascost", "gasCost"],
     ["gasfixed", "gasFixed"], ["therms", "thermsPerCcf"]]) {
     $("#" + id).addEventListener("input", (e) => {
@@ -204,8 +237,10 @@ function init() {
 }
 
 let tariffs_compiled = "";
-Promise.all(["calc.json", "tariffs.json"].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })))
-  .then(([c, t]) => {
+Promise.all([...["calc.json", "tariffs.json"].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })),
+  fetch("solar.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)])
+  .then(([c, t, s]) => {
+    solar = s;
     calc = c; rows = expand(c); nctcog = new Set(Object.keys(c.monthly).map((k) => k.split("|")[0])); tariffs = t.defaults; tariffs_compiled = t.compiled;
     T = Object.fromEntries(t.defaults.map((x) => [x.id, x]));
     init();
