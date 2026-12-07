@@ -91,7 +91,7 @@
             <div id="solar-opts" hidden>
               <div class="price">
                 <label for="kw">System size</label>
-                <div class="row"><input type="number" id="kw" min="1" max="20" step="0.5" inputmode="decimal"><span class="unit">kW</span></div>
+                <div class="row"><input type="number" id="kw" min="4" max="10" step="0.5" inputmode="decimal"><span class="unit">kW</span></div>
                 <p class="src" id="kw-note"></p>
               </div>
               <p class="hint" style="margin:.6rem 0 0">Battery</p>
@@ -203,7 +203,8 @@
     panels or a battery.</li>
     <li>Rooftop solar is estimated with NREL's PVWatts for single-family detached homes in the 16 North Texas counties: a fixed roof
     mount, 20° tilt, facing south, 14% losses, typical-year weather. Each home's use is spread evenly over each month's days, so the
-    energy used at home is somewhat overstated. Sizes other than 6 kW are scaled from a 6 kW system and are approximate, on the low side for energy used at home.</li>
+    energy used at home is somewhat overstated. The model was run at 4, 6, 8 and 10 kW; sizes in between are interpolated. Past about 6 kW, most of the extra output is sent to
+    the grid rather than used at home, so it is worth only what your plan pays for exported power.</li>
   </ul>
 
   <h2 id="sources">Sources</h2>
@@ -214,7 +215,7 @@
     <li>National Renewable Energy Laboratory, PVWatts v8 (typical-year NSRDB weather): rooftop solar output by county.</li>
     <li>U.S. Energy Information Administration, Electric Power Monthly (Texas residential average price) and heat content of delivered natural gas.</li>
     <li>Atmos Energy Mid-Tex Division tariffs (Rate R) and gas cost rates, on file with the Railroad Commission of Texas.</li>
-    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a href="https://github.com/sear-labs/tx-home-energy-upgrades">Code (MIT licence)</a>, commit 572aa14.</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a href="https://github.com/sear-labs/tx-home-energy-upgrades">Code (MIT licence)</a>, commit 8bcca36.</li>
   </ol>
 </article>
 </main>
