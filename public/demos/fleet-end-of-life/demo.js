@@ -132,7 +132,7 @@ function transformers() {
   $("#tr-table").innerHTML = `<thead><tr><th>Kind</th>${yi >= 0 ? `<th class="n">${state.year} (count)</th>` : ""}<th class="n">2026–2050 (count)</th>`
     + `<th class="n">2026–2050 (MVA)</th></tr></thead><tbody>${rows}</tbody>`;
   $("#tr-note").textContent = tot.distribution === 0 && plant > 0
-    ? `No distribution transformers are counted for ${areaName(state.area)}: its customers are served outside ERCOT.`
+    ? `No distribution transformers are counted for ${areaName(state.area)}: its homes and businesses are served outside ERCOT (Southwest Power Pool); only its power plants connect to ERCOT.`
     : "";
 }
 
