@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings check · Erick C. Jones Jr., PhD, PE</title>
+<meta name="description" content="A SEAR Lab tool: a made-up energy-upgrade pilot that shows why measuring savings against comparison homes beats comparing each home with its own past.">
+<link rel="canonical" href="https://www.erickjonesphd.com/demos/savings-check/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../css/demos.css">
+<style>
+  :root { --est-b: #c9472b; --est-d: #1d7566; --est-c: #78716c; }
+  @media (prefers-color-scheme: dark) { :root { --est-b: #ef9a4a; --est-d: #5fb8a5; --est-c: #a8a29e; } }
+  .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
+  .panel { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .panel > .takeaway { font-size: 1.08rem; margin: .2rem 0 .6rem; max-width: var(--max); }
+  .output { position: relative; min-width: 0; }
+  .reset:focus-visible, .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .model .readout div { border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .7rem; }
+  .readout dd small { display: block; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  .line { font-size: 1rem; margin: .8rem 0 .4rem; }
+  .flag { font-family: system-ui, sans-serif; font-size: .85rem; border-left: 3px solid var(--est-b); padding: .3rem .7rem; margin: .4rem 0; }
+  .chart .grid { stroke: var(--rule); stroke-width: 1; }
+  .chart .zero { stroke: var(--muted); stroke-width: 1; }
+  .chart .truth { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .chart text { font-size: 12px; }
+  .chart .muted { fill: var(--muted); }
+  .chart .ci { stroke-width: 2.4; }
+  .chart .ci.est-b { stroke: var(--est-b); } .chart .ci.est-d { stroke: var(--est-d); } .chart .ci.est-c { stroke: var(--est-c); }
+  .chart .est { stroke: var(--bg); stroke-width: 2; }
+  .chart .est.est-b, .chart .dot.est-b { fill: var(--est-b); } .chart .est.est-d { fill: var(--est-d); } .chart .est.est-c, .chart .dot.est-c { fill: var(--est-c); }
+  .chart .dot { opacity: .45; }
+  .small-note { font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+  .try { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: system-ui, sans-serif; font-size: .85rem; margin: 0 0 .6rem; }
+  .try span { color: var(--muted); }
+  .try button { font: inherit; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px;
+    padding: .25rem .75rem; cursor: pointer; }
+  .try button.on { background: var(--accent); color: var(--bg); }
+  .try button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .caveats { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); padding-left: 1.2rem; }
+  .caveats li { margin: .15rem 0; }
+  @media (max-width: 800px) {
+    .controls { display: grid; gap: 0; }
+    .model.out-first .output { order: -1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">Erick C. Jones Jr., PhD, PE</a>
+  <nav><a href="/about/">About</a><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="/teaching/">Teaching</a><a href="/resources/">Resources</a><a href="/interactive/">Interactives</a><a href="/beyond/">Beyond</a></nav>
+</header>
+<main class="wide">
+<article>
+  <p class="tool-tag">SEAR Lab tool</p>
+  <h1>Savings check: did the upgrades really cut energy use?</h1>
+  <p class="subhead">A hot year or a rate change moves everyone's bills. Homes that got no upgrade show how much.</p>
+  <p class="note-published"><strong>What you can do here:</strong> run a made-up energy-upgrade pilot where you set the true
+  saving, then see what two ways of measuring it report. Add a change that hits every home at once, such as a hot summer,
+  and watch one method get fooled. Every home here is simulated; no real home's data is used.</p>
+
+  <section class="panel" id="check">
+    <p class="takeaway">In this made-up pilot the upgrades cut energy use by 10%, but partway through the year every home's use rises 6%.
+    Comparing each upgraded home with its own past reads a saving of only about 5%. Comparing the upgraded homes with homes left
+    alone recovers about 10%.</p>
+    <p class="try" id="try"><span>Try this:</span>
+      <button type="button" data-q="">A hot year (+6%)</button>
+      <button type="button" data-q="?shift=0">Nothing else changes</button>
+      <button type="button" data-q="?shift=-6">A mild year (−6%)</button>
+      <button type="button" data-q="?homes=5">Only 5 homes each</button>
+    </p>
+    <div class="model out-first">
+      <div class="controls">
+        <fieldset>
+          <legend>The pilot</legend>
+          <label>True saving from the upgrades <output id="saving-out">10.0%</output>
+            <input type="range" id="saving" min="0" max="25" step="0.5" value="10"></label>
+          <label>Homes in each group <output id="homes-out">15</output>
+            <input type="range" id="homes" min="3" max="40" step="1" value="15"></label>
+          <p class="hint">The same number of upgraded homes and comparison homes, which get no upgrade.</p>
+        </fieldset>
+        <fieldset>
+          <legend>The world</legend>
+          <label>Change that hits every home, from January <output id="shift-out">+6.0%</output>
+            <input type="range" id="shift" min="-10" max="10" step="0.5" value="6"></label>
+          <p class="hint">A hot summer, a rate change or a new appliance trend. It starts three months after the upgrades.</p>
+          <label>Day-to-day noise in each home's use <output id="noise-out">10.0%</output>
+            <input type="range" id="noise" min="5" max="20" step="0.5" value="10"></label>
+        </fieldset>
+        <div class="actions">
+          <button type="button" class="reset" id="reroll">New random homes</button>
+          <button type="button" class="reset js-reset">Reset</button>
+          <button type="button" class="reset js-share">Copy link</button>
+        </div>
+      </div>
+      <div class="output">
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+        <p class="line" id="line"></p>
+        <p class="flag" id="flag" hidden><strong>Check flagged:</strong> homes without an upgrade changed on their own, a sign of an
+        event that hit everyone. Report the comparison-home result.</p>
+        <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title">Measured savings by method</title></svg>
+        <p class="small-note">Dots are single homes; bars are 95% ranges for the group result.</p>
+        <p class="small-note" id="fsu-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <h2>How it works</h2>
+  <ul class="caveats">
+    <li>Each made-up home gets a year of daily electricity use before the upgrade month (September 2024) and a year after it, driven
+    by one shared, simulated weather record.</li>
+    <li>For each home, a weather model is fitted to the year before: a base load plus cooling and heating terms above and below
+    balance temperatures. The model predicts what the home would have used in the year after; the saving is the gap.</li>
+    <li>"Before vs after" averages that saving over the upgraded homes. "Against comparison homes" subtracts the comparison homes'
+    average change, which removes anything that hit every home (a difference in differences).</li>
+    <li>Fit checks follow ASHRAE Guideline 14: a model passes if its daily error (CV(RMSE)) is at most 25% and its bias at most 0.5%.
+    These thresholds are program choices.</li>
+    <li>The tool itself also reads real meter data and monthly bills, for electricity, gas or both. This page uses made-up homes only.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="sources">
+    <li>Method: SEAR Lab, University of Texas at Arlington (2026), savings verification for building energy upgrades, version 0.4.0.
+    Code (MIT licence): <a href="https://github.com/sear-labs/bldg-energy-savings-verify">github.com/sear-labs/bldg-energy-savings-verify</a>.</li>
+    <li>ASHRAE Guideline 14, <em>Measurement of Energy, Demand, and Water Savings</em>.</li>
+  </ol>
+</article>
+</main>
+<footer class="site-footer">
+  <p><a href="mailto:erick.jones@uta.edu">erick.jones@uta.edu</a> · <a href="https://scholar.google.com/citations?hl=en&amp;user=03RL76wAAAAJ">Google Scholar</a> · <a href="https://www.linkedin.com/in/erickjones2/">LinkedIn</a> · <a href="https://github.com/yamierick">GitHub</a> · <a href="https://searlab.uta.edu/">SEAR Lab</a></p>
+  <p class="constellation">Professional site · <a href="https://engineerliving.com">Engineer Living (ideas &amp; writing)</a> · <em>The Friction Deficit</em> (fiction, coming soon)</p>
+</footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
