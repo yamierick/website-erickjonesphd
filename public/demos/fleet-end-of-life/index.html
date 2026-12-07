@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power plant end-of-life forecast · Erick C. Jones Jr., PhD, PE</title>
-<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries reach the end of their working lives each year from 2026 to 2050, by technology, weather zone and county.">
+<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries, and an estimate of how many transformers, reach the end of their working lives each year from 2026 to 2050, by weather zone and county.">
 <link rel="canonical" href="https://www.erickjonesphd.com/demos/fleet-end-of-life/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="../css/demos.css">
 <style>
-  :root { --gas: #d0693a; --coal: #57534e; --nuclear: #2f9e74; --wind: #3f88c5; --solar: #e3ac2f; --battery: #8e5bb5; --other: #b9b2a8; }
+  :root { --gas: #d0693a; --coal: #57534e; --nuclear: #2f9e74; --wind: #3f88c5; --solar: #e3ac2f; --battery: #8e5bb5; --other: #b9b2a8; --tdist: #4b6a88; }
   @media (prefers-color-scheme: dark) {
-    :root { --gas: #ef8a55; --coal: #a8a29e; --nuclear: #4fc095; --wind: #6aaee6; --solar: #f2c457; --battery: #b48ad6; --other: #78716c; }
+    :root { --gas: #ef8a55; --coal: #a8a29e; --nuclear: #4fc095; --wind: #6aaee6; --solar: #f2c457; --battery: #b48ad6; --other: #78716c; --tdist: #8fb0cf; }
   }
   .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
     color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
@@ -36,6 +36,13 @@
   .g-nuclear { fill: var(--nuclear); background: var(--nuclear); } .g-wind { fill: var(--wind); background: var(--wind); }
   .g-solar { fill: var(--solar); background: var(--solar); } .g-battery { fill: var(--battery); background: var(--battery); }
   .g-other { fill: var(--other); background: var(--other); }
+  .t-distribution { fill: var(--tdist); background: var(--tdist); }
+  .t-plant_padmount { fill: var(--solar); background: var(--solar); } .t-plant_power { fill: var(--gas); background: var(--gas); }
+  .tr { margin-top: 1.6rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .tr h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
+  .tr .est { display: inline-block; font-family: system-ui, sans-serif; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0 .5rem; margin-left: .4rem; vertical-align: 2px; }
+  .chart-head { font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 600; margin: .9rem 0 .2rem; }
   .legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-family: system-ui, sans-serif; font-size: .8rem; margin: .3rem 0 0; padding: 0; list-style: none; }
   .legend li { display: flex; align-items: center; gap: .35rem; }
   .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; }
@@ -80,13 +87,17 @@
   <p class="note-published"><strong>What you can do here:</strong> see how many megawatts of today's ERCOT power plants and
   batteries reach the end of their expected working lives each year from 2026 to 2050, by technology. Narrow it to a
   weather zone or a county, switch between shorter and longer lifetimes, and tap a year to see what wears out then.
-  Preliminary: see the caveats below.</p>
+  Below the plants, see an estimate of the transformers that wear out too. Preliminary: see the caveats below.</p>
 
   <section class="panel" id="fleet">
     <p class="takeaway">With middle-case lifetimes, about 110,000 MW of today's ERCOT power plants and batteries reach the end of
     their working lives between 2026 and 2050, about 4,400 MW a year on average, rising to about 5,800 MW a year in the mid-2040s.
     Wind farms are the largest share, about a third, followed by gas plants. With shorter lives the total is about 149,000 MW;
     with longer lives, about 85,000 MW.</p>
+    <p class="takeaway">Transformers wear out too. With middle-case lifetimes, an estimated 3.9 million distribution transformers
+    in ERCOT reach the end of their working lives between 2026 and 2050, about 157,000 a year, along with about 24,000 transformers
+    at power plants, most of them pad-mounts inside wind, solar and battery plants. Distribution transformers may well last longer than this
+    assumes; with longer lives, the estimate is about 2.5 million.</p>
     <p class="try" id="try"><span>Try this:</span>
       <button type="button" data-q="">All of ERCOT</button>
       <button type="button" data-q="?case=early">Shorter lives</button>
@@ -137,6 +148,25 @@
         <p class="boxhead"><span id="year-head">2026–2050, by technology</span> <button type="button" class="reset" id="year-clear" style="display:none">All years</button></p>
         <div class="table-wrap"><table class="list" id="year-table"></table></div>
         <p class="small-note" id="storage-note"></p>
+
+        <div class="tr" id="tr" hidden>
+          <h3>Transformers reaching end of life <span class="est">Estimated</span></h3>
+          <p class="small-note">No public count of Texas transformers exists, so every transformer number here is an estimate. The same
+          lifetimes, area and view apply. Distribution transformers run about 100 times the number at power plants, so each has its own scale.</p>
+          <dl class="readout" id="tr-readout" aria-live="polite"></dl>
+          <p class="chart-head" id="tr-dist-head">Distribution transformers reaching end of life each year (estimated)</p>
+          <svg class="chart" id="tr-dist" role="img" aria-labelledby="tr-dist-title"><title id="tr-dist-title">Estimated distribution transformers reaching end of life each year</title></svg>
+          <p class="chart-head" id="tr-plant-head">Power plant transformers reaching end of life each year (estimated)</p>
+          <svg class="chart" id="tr-plant" role="img" aria-labelledby="tr-plant-title"><title id="tr-plant-title">Estimated power plant transformers reaching end of life each year</title></svg>
+          <ul class="legend">
+            <li><span class="sw t-plant_padmount"></span>Pad-mount, in wind, solar and battery plants</li>
+            <li><span class="sw t-plant_power"></span>Step-up and main, at power plants</li>
+          </ul>
+          <p class="boxhead"><span id="tr-head">2026–2050, by kind (estimated)</span></p>
+          <div class="table-wrap"><table class="list" id="tr-table"></table></div>
+          <p class="small-note" id="tr-note"></p>
+        </div>
+        <p class="small-note" id="tr-error" hidden>The transformer estimates did not load. Reload the page to try again.</p>
       </div>
     </div>
   </section>
@@ -151,7 +181,19 @@
     <li><strong>Wind repowering is not counted.</strong> Owners often replace blades and nacelles on old towers at 11 to 13 years, so
     blade waste comes earlier than these numbers suggest.</li>
     <li>"End of life" means the end of the expected working life. A plant may be refurbished and keep running.</li>
-    <li>Today's fleet only: plants and batteries built after 2025 are not included. Transformers are not included.</li>
+    <li>Plants and batteries: today's fleet only. Those built after 2025 are not included.</li>
+  </ul>
+  <h3>Transformers</h3>
+  <ul class="caveats">
+    <li><strong>Estimated.</strong> No public count of Texas transformers exists. The distribution count is customers divided by
+    2.34 customers per transformer, a ratio derived from US totals; county numbers follow population.</li>
+    <li><strong>Distribution transformers may last longer than assumed.</strong> Two independent checks, NREL's estimate of the
+    installed base's age and NREL's national replacement rate, point the same way. The longer-lives case is probably closest.</li>
+    <li><strong>Transmission substation transformers are not included.</strong> No public Texas count was found.</li>
+    <li><strong>Distribution numbers grow with the population.</strong> They follow the Texas Demographic Center's mid projection, and
+    count both replacements and new connections.</li>
+    <li>Kinds: distribution transformers on poles and pads serving customers; step-up and main power transformers at power plants;
+    and pad-mount transformers inside wind, solar and battery plants, one per turbine or inverter block.</li>
   </ul>
 
   <h2>Lifetimes in each case</h2>
@@ -175,6 +217,10 @@
     <li>Lifetimes: IRENA and IEA-PVPS (2016), <em>End-of-Life Management: Solar Photovoltaic Panels</em>; NREL Annual Technology
     Baseline (2025); Rand et al. (2026), <em>Wind Energy</em>; Cooperman et al. (2021), <em>Resources, Conservation &amp; Recycling</em>;
     Lichtenegger et al. (2020), <em>Waste Management</em>; NREL/TP-6A40-93281 (2025); PNNL-33283 (2022); EIA Today in Energy (2021, 2024).</li>
+    <li>Transformers (estimated): customers from EIA-861 (2025); county population from the Texas Demographic Center (Vintage 2024);
+    counts, sizes and lifetimes from NREL (2024) distribution transformer demand studies, NLR (2026), DOE's 2024 distribution
+    transformer rule, DOE (2014, 2024) large power transformer reports, CIGRE survey data (Martin and Tenbohlen 2026), and
+    manufacturer datasheets.</li>
     <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): fleet end-of-life model, version 0.1.</li>
   </ol>
 </article>

@@ -64,9 +64,30 @@ export function summarize(agg) {
   };
 }
 
-/** Areas that have any data: zones (in ZONES order) and counties (A to Z). */
-export function areas(data) {
-  const z = new Set(data.rows.map((r) => r.z)), c = new Set(data.rows.filter((r) => r.z !== "TX").map((r) => r.c).filter(Boolean));  // TX rows: county names EIA-860 left unmatched
+// ---- transformers (estimated): transformers.json, one count and one MVA series per (class, zone, county) row
+export const TCLASSES = [
+  { key: "distribution", label: "Distribution", long: "Distribution transformers (on poles and pads, serving customers)" },
+  { key: "plant_padmount", label: "Pad-mount, in wind, solar and battery plants", long: "Pad-mount transformers inside wind, solar and battery plants" },
+  { key: "plant_power", label: "Step-up and main, at power plants", long: "Step-up and main power transformers at power plants" },
+];
+
+/** Estimated transformers per year (count and MVA) by class, for a case and area. */
+export function aggregateTransformers(tdata, caseKey, area) {
+  const len = tdata.years.length;
+  const n = Object.fromEntries(TCLASSES.map((k) => [k.key, new Array(len).fill(0)]));
+  const mva = Object.fromEntries(TCLASSES.map((k) => [k.key, new Array(len).fill(0)]));
+  tdata.rows.forEach((row, i) => {
+    if (!inArea(row, area)) return;
+    const a = tdata.n[caseKey][i], b = tdata.mva[caseKey][i];
+    for (let y = 0; y < len; y++) { n[row.k][y] += a[y]; mva[row.k][y] += b[y]; }
+  });
+  return { years: tdata.years, n, mva };
+}
+
+/** Areas that have any data: zones (in ZONES order) and counties (A to Z), over one or more data files. */
+export function areas(...files) {
+  const rows = files.filter(Boolean).flatMap((d) => d.rows);
+  const z = new Set(rows.map((r) => r.z)), c = new Set(rows.filter((r) => r.z !== "TX").map((r) => r.c).filter(Boolean));  // TX rows: county names EIA-860 left unmatched
   return { zones: Object.keys(ZONES).filter((k) => z.has(k)), counties: [...c].sort((a, b) => a.localeCompare(b)) };
 }
 
