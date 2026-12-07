@@ -1,5 +1,5 @@
 // Home upgrade calculator: inputs, readout and the monthly charts. All math is in model.js and runs in the browser.
-import { solarCase, solarEstimate, solarBill, defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
+import { today, ratesAt, asOfParts, asOfText, fmtDay, fmtMonth, solarCase, solarEstimate, solarBill, defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
   num, usd, DEFAULTS, parseState, serializeState, suggestedGasArea } from "./model.js";
 
 const $ = (s) => document.querySelector(s);
@@ -19,7 +19,7 @@ let calc, rows, tariffs, T, known, state, prices, urlTimer, nctcog, solar;
 const gasArea = () => state.gas || suggestedGasArea(state.fips);
 // Public source names for the tariff records (the records' own source notes are written for the analysts).
 const SOURCE = {
-  elec_all_in_eia_texas: "Texas residential average price actually paid, October 2025 to September 2026, delivery included (U.S. EIA)",
+  elec_all_in_eia_texas: "Texas residential average price actually paid, delivery included (U.S. EIA)",
   elec_all_in_typical: "What shopping around might get you: median of 90 fixed 12-month plans in the Oncor area on Power to Choose (PUCT), price at 1,000 kWh",
   elec_delivery_per_kwh: "Oncor residential delivery charges, all riders (PUCT monthly report)",
   elec_delivery_fixed: "Oncor residential delivery charges (PUCT monthly report)",
@@ -27,7 +27,7 @@ const SOURCE = {
   gas_per_ccf_midtex_cities: "Atmos Energy Mid-Tex tariff, Rate R, other Mid-Tex cities",
   gas_fixed_dallas: "Atmos Energy Mid-Tex tariff, Rate R, City of Dallas (customer charge plus conservation charge)",
   gas_fixed_midtex_cities: "Atmos Energy Mid-Tex tariff, Rate R, other Mid-Tex cities (customer charge plus conservation charge)",
-  gas_cost_per_ccf: "Atmos Energy Mid-Tex gas cost (Rider GCR), residential, December 2026. It changes every month",
+  gas_cost_per_ccf: "Atmos Energy Mid-Tex gas cost (Rider GCR), residential",
   therms_per_ccf: "U.S. average heat content of delivered natural gas (U.S. EIA), not Atmos's own factor",
 };
 const cents = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "¢";
@@ -36,7 +36,13 @@ const val = (t) => ({ "cents/kWh": () => cents(t.value) + "/kWh", "$/Ccf": () =>
   "therm/Ccf": () => `${t.value} therms per Ccf` }[t.unit] || (() => `${t.value} ${t.unit}`))();
 /** "Default 13.0¢/kWh: <source link>, as of 2026-12-07." */
 function src(id) {
-  const t = T[id], date = t.effective ? `effective ${t.effective}` : `as of ${t.as_of}`;
+  const t = T[id];
+  // Averages and snapshots are dated by what they cover, not by an effective date.
+  const date = id === "gas_cost_per_ccf" ? `for ${fmtMonth(t.effective_from)}${t.stale ? " (latest available; refreshed monthly)" : "; it changes every month"}`
+    : id === "elec_all_in_eia_texas" ? "12 months to September 2026"
+    : id === "elec_all_in_typical" ? `snapshot of ${fmtDay(t.effective_from)}`
+    : id === "therms_per_ccf" ? `${t.effective_from.slice(0, 4)} value`
+    : t.effective_from ? `effective ${fmtDay(t.effective_from)}` : `until ${fmtDay(t.effective_to)}`;
   return `Default ${val(t)}: <a href="${esc(t.url)}" rel="noopener">${esc(SOURCE[id])}</a>, ${esc(date)}.`;
 }
 
@@ -243,8 +249,9 @@ Promise.all([...["calc.json", "tariffs.json"].map((f) => fetch(f).then((r) => { 
   fetch("solar.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)])
   .then(([c, t, s]) => {
     solar = s;
-    calc = c; rows = expand(c); nctcog = new Set(Object.keys(c.monthly).map((k) => k.split("|")[0])); tariffs = t.defaults; tariffs_compiled = t.compiled;
-    T = Object.fromEntries(t.defaults.map((x) => [x.id, x]));
+    calc = c; rows = expand(c); nctcog = new Set(Object.keys(c.monthly).map((k) => k.split("|")[0])); const day = today(); tariffs = ratesAt(t, day); tariffs_compiled = t.compiled;
+    const a = asOfText(asOfParts(t, day)); $("#asof-oncor").textContent = a.oncor; $("#asof-gas").textContent = a.gas;
+    T = Object.fromEntries(tariffs.map((x) => [x.id, x]));
     init();
   })
   .catch(() => { $("#loading").textContent = "The calculator's data did not load. Reload the page to try again."; });

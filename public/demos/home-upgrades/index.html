@@ -59,7 +59,7 @@
   <h1>Home upgrade calculator: what an upgrade would do to your energy bill</h1>
   <p class="subhead">Weatherizing, a heat pump, a heat pump water heater, new windows, an electric car or rooftop solar: how much energy would it save
   a typical Texas home like yours, and what is that worth on the bill?</p>
-  <p class="asof">Data as of 7 Dec 2026. Electricity: EIA Texas average, October 2025 to September 2026; Power to Choose snapshot, 7 Dec 2026; Oncor delivery effective 1 Dec 2026. Gas: Atmos Mid-Tex rates effective with July 2026 bills (Dallas) and October 2026 bills (other cities); gas cost for December 2026. Energy use: NREL ResStock 2025 Release 1 (2018 weather). Solar: PVWatts v8 (typical-year weather).</p>
+  <p class="asof">Data as of 7 December 2026. Electricity: EIA Texas average, October 2025 to September 2026; Power to Choose snapshot, 7 December 2026; Oncor delivery charges effective <span id="asof-oncor">4 October 2026 (base rates 1 June 2026; December adds a one-month charge; the next change is on 1 January 2027)</span>. Gas: Atmos Mid-Tex rates effective with July 2026 bills (Dallas) and October 2026 bills (other cities); gas cost for <span id="asof-gas">December 2026, refreshed monthly</span>. Energy use: NREL ResStock 2025 Release 1 (2018 weather). Solar: PVWatts v8 (typical-year weather).</p>
   <p class="note-published"><strong>What you can do here:</strong> pick your county, your type of home, how it is heated and an
   upgrade, and see the predicted change in electricity and gas use for an average home of that kind, and what it is worth a year at
   today's prices. The prices start at Dallas–Fort Worth defaults, each with its source and date; change any of them to match your own
@@ -199,7 +199,9 @@
     and stove would then run on electricity, which is not counted here.</li>
     <li>Gas is billed in hundreds of cubic feet (Ccf). Therms are turned into Ccf with the U.S. average heat content from EIA, not
     Atmos's own factor, which can differ slightly.</li>
-    <li>The gas cost changes every month. The default is December 2026's.</li>
+    <li>The gas cost changes every month. The default is the current month's, or the latest month available.</li>
+    <li>Prices are picked for today's date from a dated table: when a published rate changes on a known date (Oncor's on 1 January
+    2027), the page switches by itself.</li>
     <li>Upgrade costs, rebates and tax credits are not included. For rooftop solar the page shows savings only, not the cost of the
     panels or a battery.</li>
     <li>Rooftop solar is estimated with NREL's PVWatts for single-family detached homes in the 16 North Texas counties: a fixed roof
@@ -216,7 +218,7 @@
     <li>National Renewable Energy Laboratory, PVWatts v8 (typical-year NSRDB weather): rooftop solar output by county.</li>
     <li>U.S. Energy Information Administration, Electric Power Monthly (Texas residential average price) and heat content of delivered natural gas.</li>
     <li>Atmos Energy Mid-Tex Division tariffs (Rate R) and gas cost rates, on file with the Railroad Commission of Texas.</li>
-    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a href="https://github.com/sear-labs/tx-home-energy-upgrades">Code (MIT licence)</a>, commit 8bcca36.</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a href="https://github.com/sear-labs/tx-home-energy-upgrades">Code (MIT licence)</a>, commit 0bdb326.</li>
   </ol>
 </article>
 </main>
