@@ -225,6 +225,8 @@ th, td { border: 1px solid var(--rule); padding: .35rem .6rem; text-align: left;
 /* ---- Additions for the themed demos ---- */
 main.wide { max-width: 62rem; }
 .subhead { color: var(--muted); font-style: italic; }
+/* One line saying when a tool's data is from (every "Tools you can use" demo). */
+.asof { font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); margin: .1rem 0 .8rem; }
 .note-published {
   border-left: 3px solid var(--accent);
   padding: .6rem .9rem;

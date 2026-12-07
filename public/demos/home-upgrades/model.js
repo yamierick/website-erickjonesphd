@@ -29,6 +29,44 @@ export function savings(row, thermsPerCcf) {
   return { kwh, therms, ccf: therms / thermsPerCcf };
 }
 
+// ---- dated tariff table (version 2): every rate is a list of periods with effective_from / effective_to (null = open)
+/** Today's date as YYYY-MM-DD, in the reader's time zone. */
+export const today = () => new Date().toLocaleDateString("en-CA");
+/** The period of a rate in effect on date (YYYY-MM-DD). If none covers it (a monthly rate not yet loaded), the latest period,
+ *  marked stale. */
+export function periodAt(rate, date) {
+  const p = rate.periods.find((x) => (!x.effective_from || x.effective_from <= date) && (!x.effective_to || date <= x.effective_to));
+  if (p) return { ...p, stale: false };
+  const last = [...rate.periods].sort((a, b) => (a.effective_from || "").localeCompare(b.effective_from || "")).pop();
+  return { ...last, stale: true };
+}
+/** Every rate as one flat record (the rate's fields plus its period on date): what defaultPrices reads. */
+export const ratesAt = (tariffs, date) => tariffs.rates.map((r) => ({ ...r, periods: undefined, ...periodAt(r, date) }));
+/** What the as-of line says about Oncor and the gas cost on date. A one-month charge (such as December's) is shown as an
+ *  add-on to the period before it. */
+export function asOfParts(tariffs, date) {
+  const rate = (id) => tariffs.rates.find((r) => r.id === id);
+  const per = rate("elec_delivery_per_kwh").periods, cur = periodAt(rate("elec_delivery_per_kwh"), date);
+  const days = cur.effective_from && cur.effective_to ? (Date.parse(cur.effective_to) - Date.parse(cur.effective_from)) / 864e5 : Infinity;
+  const oneMonth = days < 31, i = per.findIndex((p) => p.effective_from === cur.effective_from);
+  const shown = oneMonth && i > 0 ? per[i - 1] : cur, next = per.find((p) => p.effective_from && p.effective_from > date);
+  const gas = periodAt(rate("gas_cost_per_ccf"), date);
+  return { oncorFrom: shown.effective_from, oncorBase: periodAt(rate("elec_delivery_fixed"), date).effective_from,
+    oneMonthCharge: oneMonth ? cur.effective_from : null, oncorNext: next ? next.effective_from : null,
+    gasMonth: gas.effective_from, gasStale: gas.stale };
+}
+const dmy = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const my = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+export const fmtDay = dmy, fmtMonth = my;
+/** The Oncor and gas-cost parts of the as-of line, in words. */
+export function asOfText(parts) {
+  const extra = [`base rates ${dmy(parts.oncorBase)}`];
+  if (parts.oneMonthCharge) extra.push(`${my(parts.oneMonthCharge).split(" ")[0]} adds a one-month charge`);
+  if (parts.oncorNext) extra.push(`the next change is on ${dmy(parts.oncorNext)}`);
+  return { oncor: `${dmy(parts.oncorFrom)} (${extra.join("; ")})`,
+    gas: `${my(parts.gasMonth)}${parts.gasStale ? " (latest available; refreshed monthly)" : ", refreshed monthly"}` };
+}
+
 /** The electricity record marked default: true (EIA Texas average since 2026-12-07, Jones: "EIA average, 16¢"). */
 export const defaultElecId = (tariffs) => (tariffs.find((t) => t.default === true && t.unit === "cents/kWh") || { id: "elec_all_in_eia_texas" }).id;
 /** Default prices from the tariff records, by id. gasArea: "dallas" or "midtex". */
