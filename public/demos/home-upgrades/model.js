@@ -73,11 +73,16 @@ export const usd = (v) => (v < 0 ? "−$" : "$") + num(Math.abs(Math.round(v)));
 export const signed = (v, unit, d = 0) => (Math.abs(v) < 0.5 * 10 ** -d ? `no change` : `${v > 0 ? "saves" : "adds"} ${num(Math.abs(v), d)} ${unit}`);
 
 // ---- URL state (prices are not in the URL: they reset to the dated defaults)
-export const DEFAULTS = { fips: "48113", housing: "single_family_detached", fuel: "Natural Gas", measure: "weatherization", gas: "" };
+export const DEFAULTS = { fips: "48113", housing: "single_family_detached", fuel: "Natural Gas", measure: "weatherization", gas: "",
+  solar: "", kw: "6", batt: "0" };
 export function parseState(search, known) {
   const p = new URLSearchParams(search), s = { ...DEFAULTS };
   for (const k of ["fips", "housing", "fuel", "measure"]) { const v = p.get(k); if (v && (!known || known[k].has(v))) s[k] = v; }
   if (["dallas", "midtex"].includes(p.get("gas"))) s.gas = p.get("gas");
+  if (p.get("solar") === "1") s.solar = "1";
+  const kw = Number(p.get("kw"));
+  if (p.has("kw") && kw >= 1 && kw <= 20 && Math.round(kw * 2) === kw * 2) s.kw = String(kw);
+  if (p.get("batt") === "13.5") s.batt = "13.5";
   return s;
 }
 export function serializeState(s) {
@@ -86,5 +91,32 @@ export function serializeState(s) {
   const q = p.toString();
   return q ? "?" + q : "";
 }
+// ---- rooftop solar (NREL PVWatts v8 against ResStock loads; single-family detached homes in the 16 NCTCOG counties)
+/** The 6 kW example for this home after the chosen upgrade, as an object, or null where solar is not estimated. */
+export function solarExample(solar, fips, housing, fuel, measure, battery) {
+  const a = solar && housing === "single_family_detached" && solar.examples[`${fips}|${fuel}|${measure}|${battery}`];
+  if (!a) return null;
+  const [load, pv, used, exported, gridAfter, share] = a;
+  return { load, pv, used, exported, gridAfter, share };
+}
+/** A system of kw kilowatts. Exact at the 6 kW the examples were run at. Other sizes are approximate and err low on home use:
+ *  output scales with size; above 6 kW the extra output counts as sent to the grid (home use stays at the 6 kW figure); below
+ *  6 kW home use keeps the 6 kW share of output (a smaller system really uses a larger share at home). Battery losses scale
+ *  down with smaller systems and are held at the 6 kW figure above it. */
+export function solarEstimate(ex, kw, base = 6) {
+  const f = kw / base, pv = ex.pv * f;
+  const lost6 = Math.max(0, ex.pv - ex.used - ex.exported);
+  const used = f >= 1 ? ex.used : ex.used * f, lost = lost6 * Math.min(f, 1);
+  return { kw, pv, used, exported: pv - used - lost, lost, load: ex.load, gridAfter: ex.load - used, exact: kw === base };
+}
+/** Yearly savings with solar, positive = saved. solar: what the panels save on top of the upgrade (energy no longer bought, plus
+ *  any export credit). total: the upgrade and solar together, against the home before either. Savings only: no system cost. */
+export function solarBill(row, est, p, creditCents = 0) {
+  const price = elecPerKwh(p), credit = est.exported * creditCents / 100;
+  const s = savings(row, p.thermsPerCcf);
+  const elec = (row.base_kwh - est.gridAfter) * price, gas = s.ccf * gasPerCcf(p);
+  return { solar: est.used * price + credit, credit, elec, gas, total: elec + gas + credit };
+}
+
 /** Atmos rate area to suggest: the City of Dallas rate for Dallas County, otherwise the other Mid-Tex cities' rate. */
 export const suggestedGasArea = (fips) => (fips === "48113" ? "dallas" : "midtex");
