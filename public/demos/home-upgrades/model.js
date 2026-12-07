@@ -53,14 +53,15 @@ export const gasPerCcf = (p) => p.gasPerCcf + p.gasCost;
 /** Can the home give up gas service? Offered only for a gas-heated home getting a heat pump (the water heater and stove must
  *  go electric too). */
 export const canGoAllElectric = (r) => r.fuel === "Natural Gas" && r.measure === "heat_pump";
-/** Yearly bill change, positive = saved. Fixed charges are saved only if that service ends: the gas fixed charge only when
- *  the home gives up gas service entirely; the electric fixed charge never. */
+/** Yearly bill change, positive = saved. total counts energy use only. fixed is the gas fixed charge a home giving up gas
+ *  entirely would stop paying: shown apart, never added to total, because after a heat pump the water heater and stove still
+ *  burn gas and the electricity replacing it is not modelled (owner's rule, 2026-12-07). The electric fixed charge is never saved. */
 export function billChange(row, p) {
   const s = savings(row, p.thermsPerCcf);
   const elec = s.kwh * elecPerKwh(p);
   const gas = s.ccf * gasPerCcf(p);
   const fixed = p.allElectric && canGoAllElectric(row) ? p.gasFixed * 12 : 0;
-  return { ...s, elec, gas, fixed, total: elec + gas + fixed };
+  return { ...s, elec, gas, fixed, total: elec + gas };
 }
 
 // ---- formatting

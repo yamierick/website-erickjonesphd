@@ -69,7 +69,7 @@ function render() {
   const county = calc.counties.find((c) => c[0] === state.fips)[1];
   const can = r && canGoAllElectric(r);
   $("#allelec-wrap").hidden = !can; $("#allelec").checked = can && prices.allElectric;
-  $("#allelec-note").hidden = !(can && prices.allElectric); $("#gasfixed-wrap").hidden = !(can && prices.allElectric);
+  $("#gasfixed-wrap").hidden = !(can && prices.allElectric); $("#allelec-line").hidden = true;
   $("#none").hidden = !!r; $("#readout").hidden = !r;
   if (!r) {
     const h = calc.housing_types.find((x) => x.key === state.housing).label.toLowerCase();
@@ -82,20 +82,24 @@ function render() {
   const b = billChange(r, p);
   const ePrice = elecPerKwh(p), gPrice = gasPerCcf(p);
   const items = [
-    ["Yearly bill", `${dollars(b.total)} a year`, "electricity, gas and fixed charges together", "total"],
+    ["Yearly bill", `${dollars(b.total)} a year`, "from the change in electricity and gas use", "total"],
     ["Electricity", saved(b.kwh, "kWh"), `${dollars(b.elec)} at ${cents(Math.round(ePrice * 1e4) / 100)} per kWh`],
   ];
   if (r.base_therms || r.post_therms) items.push(["Gas", Math.abs(b.therms) < 0.5 ? "no change" : `${saved(b.therms, "therms")} (${num(Math.abs(b.ccf))} Ccf)`,
     `${dollars(b.gas)} at $${num(gPrice, 3)} per Ccf`]);
-  if (p.allElectric) items.push(["Gas fixed charge", `saves ${usd(b.fixed)}`, `$${num(p.gasFixed, 2)} a month you would no longer pay`]);
   items.push(["Before → after, a year", `${num(r.base_kwh)} → ${num(r.post_kwh)} kWh`,
     r.base_therms || r.post_therms ? `${num(r.base_therms)} → ${num(r.post_therms)} therms of gas` : "no gas use"]);
   readout(items);
+  if (p.allElectric) {
+    $("#allelec-line").hidden = false;
+    $("#allelec-line").textContent = `If the home also gives up gas entirely, it stops paying the $${num(p.gasFixed, 2)} monthly gas charge `
+      + `(up to $${num(b.fixed, 2)} a year). Its water heater and stove would then run on electricity, which isn't counted here, so the real saving is lower.`;
+  }
   $("#basis").innerHTML = `Based on ${esc(basis(r))}.` + (r.low_sample ? ' <span class="flag">small sample</span>' : "");
   const dfw = nctcog.has(r.fips);
   $("#fixed-note").textContent = (dfw ? "" : `The prices are Dallas–Fort Worth defaults: enter your own utility's prices for ${r.county} County. `)
     + `Oncor's fixed delivery charge ($${num(T.elec_delivery_fixed.value, 2)} a month) stays on the bill.`
-    + (p.allElectric ? "" : " So does the gas fixed charge.");
+    + (p.allElectric ? "" : " So does the gas fixed charge while the home uses any gas.");
   const m = findMonthly(calc, r);
   $("#monthly").hidden = !m; $("#no-monthly").hidden = !!m;
   if (m) {

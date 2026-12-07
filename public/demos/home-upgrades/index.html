@@ -67,7 +67,7 @@
 
   <section class="panel" id="calc">
     <p class="takeaway">For a gas-heated single-family home in Dallas County, weatherizing is predicted to save about $730 a year at
-    today's DFW prices. A heat pump saves about $450, or about $900 if the home also gives up gas service.</p>
+    today's DFW prices. A heat pump saves about $450.</p>
     <div class="model out-first">
       <div class="controls">
         <fieldset>
@@ -81,9 +81,7 @@
           <label for="measure">Upgrade
             <select id="measure"></select></label>
           <label class="check" id="allelec-wrap" hidden><input type="checkbox" id="allelec">
-            <span>The home goes all-electric: the water heater and stove go electric too, and the gas service is shut off.</span></label>
-          <p class="hint" id="allelec-note" hidden>This adds only the gas fixed charge you would stop paying. The gas the water heater and
-          stove use now, and the electricity that would replace it, are not in these numbers.</p>
+            <span>Show what giving up gas entirely would mean (the water heater and stove go electric too)</span></label>
         </fieldset>
         <fieldset id="prices">
           <legend>Prices</legend>
@@ -144,6 +142,7 @@
         <p class="boxhead" id="head">Predicted savings (NREL ResStock, average homes)</p>
         <div id="none" class="none" hidden></div>
         <dl class="readout" id="readout" aria-live="polite"></dl>
+        <p class="basis" id="allelec-line" hidden></p>
         <p class="basis" id="basis"></p>
         <p class="basis" id="fixed-note"></p>
         <div id="monthly" hidden>
@@ -167,7 +166,8 @@
     instead, and say so. "Small sample" marks rows where even that is under 30 homes.</li>
     <li>An electric vehicle adds electricity use; its gasoline savings are not counted here.</li>
     <li>Fixed monthly charges stay on the bill unless a service ends: Oncor's fixed delivery charge is never saved, and the gas fixed
-    charge is saved only if the home gives up gas service entirely.</li>
+    charge is saved only if the home gives up gas entirely. That is shown on its own line, not in the yearly total: the water heater
+    and stove would then run on electricity, which is not counted here.</li>
     <li>Gas is billed in hundreds of cubic feet (Ccf). Therms are turned into Ccf with the U.S. average heat content from EIA, not
     Atmos's own factor, which can differ slightly.</li>
     <li>The gas cost changes every month. The default is December 2026's.</li>
