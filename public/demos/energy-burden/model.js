@@ -86,7 +86,9 @@ export function topCounties(tracts, k = 5) {
 }
 
 // ---- URL state: ?view=texas|nctcog&show=burden|above6|weatherize|heatpump&county=Name&tract=GEOID&lihtc=1
-export const DEFAULTS = { view: "texas", show: "burden", county: "", tract: "", lihtc: false };
+//      &nb=1 (neighborhood areas) &prop=<tax-credit property id> &area=<neighborhood area id> &place=<search label>
+// prop, area and place are checked against their layers after those load.
+export const DEFAULTS = { view: "texas", show: "burden", county: "", tract: "", lihtc: false, nb: false, prop: "", area: "", place: "" };
 
 export function parseState(search, countyNames = null, tractIds = null) {
   const p = new URLSearchParams(search);
@@ -98,6 +100,13 @@ export function parseState(search, countyNames = null, tractIds = null) {
   const t = p.get("tract") || "";
   if (/^48\d{9}$/.test(t) && (!tractIds || tractIds.has(t))) s.tract = t;
   s.lihtc = p.get("lihtc") === "1";
+  s.nb = p.get("nb") === "1";
+  const pr = p.get("prop") || "";
+  if (/^[A-Za-z0-9-]{3,24}$/.test(pr)) { s.prop = pr; s.lihtc = true; }
+  const ar = p.get("area") || "";
+  if (/^[a-z_]+:\d+$/.test(ar)) { s.area = ar; s.nb = true; }
+  const pl = p.get("place") || "";
+  if (pl && pl.length <= 80) s.place = pl;
   return s;
 }
 
@@ -108,6 +117,10 @@ export function serializeState(s) {
   if (s.county) p.set("county", s.county);
   if (s.tract) p.set("tract", s.tract);
   if (s.lihtc) p.set("lihtc", "1");
+  if (s.nb) p.set("nb", "1");
+  if (s.prop) p.set("prop", s.prop);
+  if (s.area) p.set("area", s.area);
+  if (s.place) p.set("place", s.place);
   const q = p.toString();
   return q ? "?" + q : "";
 }
