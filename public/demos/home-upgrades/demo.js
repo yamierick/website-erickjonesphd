@@ -1,5 +1,5 @@
 // Home upgrade calculator: inputs, readout and the monthly charts. All math is in model.js and runs in the browser.
-import { solarExample, solarEstimate, solarBill, defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
+import { solarCase, solarEstimate, solarBill, defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
   num, usd, DEFAULTS, parseState, serializeState, suggestedGasArea } from "./model.js";
 
 const $ = (s) => document.querySelector(s);
@@ -115,18 +115,20 @@ function render() {
 }
 
 function renderSolar(r, p) {
-  const ex = solarExample(solar, r.fips, r.housing, r.fuel, r.measure, state.batt);
+  const ex = solarCase(solar, r.fips, r.housing, r.fuel, r.measure, state.batt);
   $("#solar-na").hidden = !!ex || !solar; $("#solar-in").hidden = !ex;
   $("#solar").checked = state.solar === "1"; $("#solar-opts").hidden = !(ex && state.solar === "1");
   document.querySelectorAll("#batt button").forEach((b) => b.classList.toggle("on", b.dataset.v === state.batt));
   if (document.activeElement !== $("#kw")) $("#kw").value = state.kw;
   if (document.activeElement !== $("#credit")) $("#credit").value = prices.credit;
   if (!ex || state.solar !== "1") return;
-  const est = solarEstimate(ex, Number(state.kw), solar.kw), sb = solarBill(r, est, p, prices.credit);
-  $("#kw-note").textContent = est.exact ? `${solar.counties[r.fips][0]} County: about ${num(solar.counties[r.fips][1])} kWh a year per kW.`
-    : `Approximate: scaled from a ${solar.kw} kW system, ${est.kw > solar.kw ? "counting the extra output as sent to the grid" : "keeping its share used at home"}, so home use is on the low side.`;
+  const est = solarEstimate(ex, Number(state.kw)), sb = solarBill(r, est, p, prices.credit);
+  const six = solarEstimate(ex, 6);
+  $("#kw-note").textContent = `${solar.counties[r.fips][0]} County: about ${num(solar.counties[r.fips][1])} kWh a year per kW. `
+    + (est.exact ? "" : `Interpolated between the ${est.between[0]} and ${est.between[1]} kW results. `)
+    + (est.kw > 6 ? `Compared with 6 kW, this system makes ${num(est.pv - six.pv)} kWh more a year but covers only ${num(est.used - six.used)} more at home; the rest is sent to the grid.` : "");
   const rowsS = [
-    [`Rooftop solar, ${num(est.kw, est.kw % 1 ? 1 : 0)} kW${est.exact ? "" : " (approximate)"}`, `makes ${num(est.pv)} kWh a year`,
+    [`Rooftop solar, ${num(est.kw, est.kw % 1 ? 1 : 0)} kW`, `makes ${num(est.pv)} kWh a year`,
       `${num(est.used)} used at home, ${num(est.exported)} sent to the grid` + (est.lost >= 0.5 ? `, ${num(est.lost)} lost charging and discharging the battery` : "")],
     ["Solar saves", `${dollars(sb.solar)} a year`, `on top of the upgrade` + (prices.credit > 0 ? `, including ${usd(sb.credit)} credit for power sent to the grid` : ", with no credit for power sent to the grid")],
     ["Upgrade plus solar", `${dollars(sb.total)} a year`, `${num(r.base_kwh)} → ${num(est.gridAfter)} kWh bought a year` + (r.base_therms || r.post_therms ? ", gas saving included" : ""), "total"],
@@ -213,7 +215,7 @@ function init() {
   $("#batt").addEventListener("click", (e) => { const v = e.target.closest("button")?.dataset.v; if (v) set({ ...state, batt: v }); });
   $("#kw").addEventListener("input", (e) => {
     const v = Number(e.target.value);
-    if (v >= 1 && v <= 20 && Math.round(v * 2) === v * 2) set({ ...state, kw: String(v) });
+    if (v >= 4 && v <= 10 && Math.round(v * 2) === v * 2) set({ ...state, kw: String(v) });
   });
   $("#credit").addEventListener("input", (e) => {
     const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= 0 && v <= 50) { prices = { ...prices, credit: v }; render(); }

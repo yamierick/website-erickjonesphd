@@ -81,7 +81,7 @@ export function parseState(search, known) {
   if (["dallas", "midtex"].includes(p.get("gas"))) s.gas = p.get("gas");
   if (p.get("solar") === "1") s.solar = "1";
   const kw = Number(p.get("kw"));
-  if (p.has("kw") && kw >= 1 && kw <= 20 && Math.round(kw * 2) === kw * 2) s.kw = String(kw);
+  if (p.has("kw") && kw >= 4 && kw <= 10 && Math.round(kw * 2) === kw * 2) s.kw = String(kw);
   if (p.get("batt") === "13.5") s.batt = "13.5";
   return s;
 }
@@ -92,22 +92,24 @@ export function serializeState(s) {
   return q ? "?" + q : "";
 }
 // ---- rooftop solar (NREL PVWatts v8 against ResStock loads; single-family detached homes in the 16 NCTCOG counties)
-/** The 6 kW example for this home after the chosen upgrade, as an object, or null where solar is not estimated. */
-export function solarExample(solar, fips, housing, fuel, measure, battery) {
+/** The engine's results for this home after the chosen upgrade at each size it ran (4, 6, 8, 10 kW), or null where solar is
+ *  not estimated. */
+export function solarCase(solar, fips, housing, fuel, measure, battery) {
   const a = solar && housing === "single_family_detached" && solar.examples[`${fips}|${fuel}|${measure}|${battery}`];
-  if (!a) return null;
-  const [load, pv, used, exported, gridAfter, share] = a;
-  return { load, pv, used, exported, gridAfter, share };
+  return a ? a.map(([kw, load, pv, used, exported, gridAfter, share]) => ({ kw, load, pv, used, exported, gridAfter, share })) : null;
 }
-/** A system of kw kilowatts. Exact at the 6 kW the examples were run at. Other sizes are approximate and err low on home use:
- *  output scales with size; above 6 kW the extra output counts as sent to the grid (home use stays at the 6 kW figure); below
- *  6 kW home use keeps the 6 kW share of output (a smaller system really uses a larger share at home). Battery losses scale
- *  down with smaller systems and are held at the 6 kW figure above it. */
-export function solarEstimate(ex, kw, base = 6) {
-  const f = kw / base, pv = ex.pv * f;
-  const lost6 = Math.max(0, ex.pv - ex.used - ex.exported);
-  const used = f >= 1 ? ex.used : ex.used * f, lost = lost6 * Math.min(f, 1);
-  return { kw, pv, used, exported: pv - used - lost, lost, load: ex.load, gridAfter: ex.load - used, exact: kw === base };
+/** One size's result, or null. */
+export const solarExample = (solar, fips, housing, fuel, measure, battery, kw = 6) =>
+  (solarCase(solar, fips, housing, fuel, measure, battery) || []).find((x) => x.kw === kw) || null;
+/** A system of kw kilowatts (4 to 10). Exact at the sizes the engine ran; in between, output, home use and export are
+ *  interpolated linearly between the two nearest sizes, and battery losses are what is left. */
+export function solarEstimate(cases, kw) {
+  const k = Math.min(Math.max(kw, cases[0].kw), cases[cases.length - 1].kw);
+  const hi = cases.find((x) => x.kw >= k), lo = [...cases].reverse().find((x) => x.kw <= k);
+  const t = hi.kw === lo.kw ? 0 : (k - lo.kw) / (hi.kw - lo.kw), mix = (f) => lo[f] + (hi[f] - lo[f]) * t;
+  const pv = mix("pv"), used = mix("used"), exported = mix("exported");
+  return { kw: k, pv, used, exported, lost: Math.max(0, pv - used - exported), load: lo.load, gridAfter: lo.load - used,
+    exact: lo.kw === hi.kw, between: [lo.kw, hi.kw] };
 }
 /** Yearly savings with solar, positive = saved. solar: what the panels save on top of the upgrade (energy no longer bought, plus
  *  any export credit). total: the upgrade and solar together, against the home before either. Savings only: no system cost. */
