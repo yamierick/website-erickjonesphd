@@ -15,8 +15,6 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 let D, B, KINDS, byId, state, shown = 25, raf = 0, urlTimer = null, dots = new Map();
 
-// Kinds whose REopt calibration runs are still to come (DFW GIS chat, 2026-12-07).
-const COMING = new Set(["Nursing home", "Police station", "Emergency shelter", "Senior housing (HUD)"]);
 const cls = (f) => { const c = sviClass(f.v); return c < 0 ? "sna" : "s" + c; };
 const svi = (f) => (f.v == null ? "no data" : `${f.v}th percentile`);
 
@@ -74,7 +72,7 @@ function card() {
     ["Outage history", f.oh == null ? "no data" : `${f.oh} hours a year; longest ${num(f.ol)} hours <small>(${esc(f.co)} County, not the facility's own; 2018–2025)</small>`],
     ["Critical load", (f.kw == null ? "not estimated" : `${num(f.kw)} kW <small>(estimated: half of peak, capped at 2.5 MW)</small>`) + sn],
     ["Backup power cost", (f.lo != null ? `${costRange(f)} <small>(${f.cm != null ? `midpoint ${usd(f.cm)}; ` : ""}screening estimate, not a quote)</small>`
-      : COMING.has(KINDS[f.k]) ? "cost not estimated yet <small>(costs for these facility types are coming)</small>" : "cost not estimated yet") + sn],
+      : "not estimated") + sn],
     ["Program grant, at most", f.gm == null ? "–" : `${usd(f.gm)} <small>(${f.hi == null
       ? "$500 per kW of critical load; the cost is not estimated yet" : "lesser of $500 per kW of critical load and the cost"})</small>`],
     ["NOx in 48 hours", f.nox == null ? "–" : `up to ${f.nox} kg <small>(upper bound, at the federal limit)</small>`
@@ -140,7 +138,8 @@ async function main() {
   $("#county").innerHTML = `<option value="">All 16 counties</option>` + counties.map((c) => `<option>${esc(c)}</option>`).join("");
   $("#sort").innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("");
   $("#calib").innerHTML = `<thead><tr><th>Kind</th><th class="n">Facilities run</th><th class="n">Median ratio</th><th class="n">Middle half</th></tr></thead><tbody>`
-    + D.meta.calibration.map((c) => `<tr><td>${esc({ hospital: "Hospitals", dialysis: "Dialysis centers", fire_ems: "Fire or EMS stations" }[c.kind] || c.kind)}</td>`
+    + D.meta.calibration.map((c) => `<tr><td>${esc({ hospital: "Hospitals", dialysis: "Dialysis centers", fire_ems: "Fire or EMS stations", nursing_home: "Nursing homes",
+      police: "Police stations", senior_housing: "HUD senior housing", shelter: "Emergency shelters" }[c.kind] || c.kind)}</td>`
       + `<td class="n">${c.n}</td><td class="n">${c.ratio_median.toFixed(2)}</td><td class="n">${c.ratio_p25.toFixed(2)}–${c.ratio_p75.toFixed(2)}</td></tr>`).join("")
     + `</tbody>`;
   state = parseState(location.search, new Set(counties), new Set(byId.keys()), KINDS.length);
