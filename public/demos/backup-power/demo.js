@@ -73,7 +73,7 @@ function card() {
     ["Hazard rating", `${esc(f.h ?? "no data")} <small>(census tract, FEMA National Risk Index)</small>`],
     ["Outage history", f.oh == null ? "no data" : `${f.oh} hours a year; longest ${num(f.ol)} hours <small>(${esc(f.co)} County, not the facility's own; 2018–2025)</small>`],
     ["Critical load", (f.kw == null ? "not estimated" : `${num(f.kw)} kW <small>(estimated: half of peak, capped at 2.5 MW)</small>`) + sn],
-    ["Backup power cost", (f.lo != null ? `${costRange(f)} <small>(screening estimate, not a quote)</small>`
+    ["Backup power cost", (f.lo != null ? `${costRange(f)} <small>(${f.cm != null ? `midpoint ${usd(f.cm)}; ` : ""}screening estimate, not a quote)</small>`
       : COMING.has(KINDS[f.k]) ? "cost not estimated yet <small>(costs for these facility types are coming)</small>" : "cost not estimated yet") + sn],
     ["Program grant, at most", f.gm == null ? "–" : `${usd(f.gm)} <small>(${f.hi == null
       ? "$500 per kW of critical load; the cost is not estimated yet" : "lesser of $500 per kW of critical load and the cost"})</small>`],
