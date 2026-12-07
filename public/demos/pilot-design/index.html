@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot design kit · Erick C. Jones Jr., PhD, PE</title>
+<meta name="description" content="A SEAR Lab tool: how many homes or buildings an energy-upgrade pilot needs to show a real saving, and the smallest saving a pilot of a given size can detect.">
+<link rel="canonical" href="https://www.erickjonesphd.com/demos/pilot-design/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../css/demos.css">
+<style>
+  .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
+  .panel { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .panel > .takeaway { font-size: 1.08rem; margin: .2rem 0 .6rem; max-width: var(--max); }
+  .output { position: relative; min-width: 0; }
+  .seg.wrap { flex-wrap: wrap; }
+  .seg.wrap button { flex: 1 0 45%; }
+  .seg button:focus-visible, .reset:focus-visible, .controls select:focus-visible, .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls select { width: 100%; margin-top: .25rem; font: .85rem system-ui, sans-serif; padding: .3rem;
+    background: var(--bg); color: var(--text); border: 1px solid var(--rule); border-radius: 4px; }
+  .controls details summary { cursor: pointer; font-family: system-ui, sans-serif; font-size: .82rem; color: var(--muted); margin: .4rem 0; }
+  .model .readout div { border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .7rem; }
+  .readout dd small { display: block; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  .line { font-size: 1rem; margin: .8rem 0 0; }
+  .chart .grid { stroke: var(--rule); stroke-width: 1; }
+  .chart .target { stroke: var(--text); stroke-width: 1.3; stroke-dasharray: 5 4; }
+  .chart .curve { fill: none; stroke: var(--accent); stroke-width: 2.6; }
+  .chart .pilot { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .chart .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+  .chart text { font-size: 12px; }
+  .try { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: system-ui, sans-serif; font-size: .85rem; margin: 0 0 .6rem; }
+  .try span { color: var(--muted); }
+  .try button { font: inherit; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px;
+    padding: .25rem .75rem; cursor: pointer; }
+  .try button.on { background: var(--accent); color: var(--bg); }
+  .try button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .caveats { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); padding-left: 1.2rem; }
+  .caveats li { margin: .15rem 0; }
+  @media (max-width: 800px) {
+    .controls { display: grid; gap: 0; }
+    .model.out-first .output { order: -1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">Erick C. Jones Jr., PhD, PE</a>
+  <nav><a href="/about/">About</a><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="/teaching/">Teaching</a><a href="/resources/">Resources</a><a href="/interactive/">Interactives</a><a href="/beyond/">Beyond</a></nav>
+</header>
+<main class="wide">
+<article>
+  <p class="tool-tag">SEAR Lab tool</p>
+  <h1>Pilot design kit: how many homes does an energy-upgrade pilot need?</h1>
+  <p class="subhead">A small pilot can show the work can be done. How big must the next one be to show the saving is real?</p>
+  <p class="note-published"><strong>What you can do here:</strong> say how big a saving you hope to see, and find how many homes
+  or buildings a pilot needs to catch it reliably, with or without comparison sites. Or turn it around: pick a number of sites
+  and see the smallest saving they can detect. Everything is calculated in your browser.</p>
+
+  <section class="panel" id="kit">
+    <p class="takeaway">Homes differ from each other, so a pilot with a handful of homes can reliably detect only a large saving.
+    To catch a 10% saving 8 times in 10, about 11 upgraded homes must finish the study; with comparison homes, about 19 of each.</p>
+    <p class="try" id="try"><span>Try this:</span>
+      <button type="button" data-q="">Detect a 10% saving</button>
+      <button type="button" data-q="?mode=detect">The 2024 pilot's size: 6 homes</button>
+      <button type="button" data-q="?mode=detect&amp;E=8">An 8% saving with 6 homes</button>
+      <button type="button" data-q="?design=two">With comparison homes</button>
+    </p>
+    <div class="model out-first">
+      <div class="controls">
+        <fieldset>
+          <legend>Question</legend>
+          <div class="seg wrap" id="mode">
+            <button type="button" data-v="need">How many sites?</button>
+            <button type="button" data-v="detect">What can N sites detect?</button>
+          </div>
+          <label id="n-row" style="display:none">Upgraded sites that finish <output id="n-out">6</output>
+            <input type="range" id="n" min="2" max="200" step="1" value="6"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Saving and sites</legend>
+          <label><span id="E-label">Saving you hope to detect (%)</span> <output id="E-out">10%</output>
+            <input type="range" id="E" min="1" max="30" step="0.5" value="10"></label>
+          <label>How much sites differ from each other <output id="SD-out">10.6%</output>
+            <input type="range" id="SD" min="2" max="30" step="0.1" value="10.6"></label>
+          <p class="hint">The spread of per-site savings. Starting value: Green Warriors 2024 pilot: 6 occupied homes, electricity only.</p>
+          <label>Share of sites that drop out
+            <select id="att">
+              <option value="0">None</option><option value="1">1 in 10</option><option value="2">1 in 7</option>
+              <option value="3">1 in 5</option><option value="4">1 in 4</option><option value="5">1 in 3</option>
+            </select></label>
+          <p class="hint">Vacancy, a new occupant, a missing meter.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Design</legend>
+          <div class="seg wrap" id="design">
+            <button type="button" data-v="one">Before vs after</button>
+            <button type="button" data-v="two">With comparison sites</button>
+          </div>
+          <label id="r-row" style="display:none">Comparison sites per upgraded site
+            <select id="r"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <p class="hint">Before vs after: upgrade every site and compare its use with its own past. Comparison sites are left as they
+          are; they guard against everyone's use shifting at once, as in an unusually hot summer.</p>
+          <details>
+            <summary>Statistical settings</summary>
+            <label>Chance of catching a real saving (power)
+              <select id="P"><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
+            <label>False-alarm rate
+              <select id="alpha"><option value="0.05">5%</option><option value="0.1">10%</option></select></label>
+            <label>Test
+              <select id="sided"><option value="two">Two-sided (saving or increase)</option><option value="one">One-sided (saving only)</option></select></label>
+          </details>
+        </fieldset>
+        <div class="actions">
+          <button type="button" class="reset js-reset">Reset</button>
+          <button type="button" class="reset js-share">Copy link</button>
+        </div>
+      </div>
+      <div class="output">
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+        <p class="line" id="line"></p>
+        <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title">Chance of catching the saving, by number of sites</title></svg>
+      </div>
+    </div>
+  </section>
+
+  <h2>What the 2024 pilot showed</h2>
+  <p>The Green Warriors pilot with the City of Dallas upgraded six occupied homes and showed that the upgrades, the data collection
+  and the analysis can all be done in homes where people live. This kit sizes the next pilot so that its saving can be proved too.</p>
+
+  <h2>How it works</h2>
+  <ul class="caveats">
+    <li>The outcome is each site's change in energy use, as a percent of its own baseline; a positive number is a saving.</li>
+    <li>"Catching" a saving means the pilot's result is clear enough to rule out chance at the false-alarm rate you set.</li>
+    <li>The chance of catching it uses the exact small-sample calculation (the noncentral t distribution). The quicker normal
+    approximation overstates it at pilot sizes.</li>
+    <li>The answer is only as good as the spread you enter. A spread taken from a few homes is itself uncertain.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="sources">
+    <li>Method: SEAR Lab, University of Texas at Arlington (2026), pilot-sizing calculations for building energy upgrades.</li>
+    <li>Starting spread of per-site savings: the Green Warriors 2024 pilot with the City of Dallas, six occupied homes, electricity only.</li>
+  </ol>
+</article>
+</main>
+<footer class="site-footer">
+  <p><a href="mailto:erick.jones@uta.edu">erick.jones@uta.edu</a> · <a href="https://scholar.google.com/citations?hl=en&amp;user=03RL76wAAAAJ">Google Scholar</a> · <a href="https://www.linkedin.com/in/erickjones2/">LinkedIn</a> · <a href="https://github.com/yamierick">GitHub</a> · <a href="https://searlab.uta.edu/">SEAR Lab</a></p>
+  <p class="constellation">Professional site · <a href="https://engineerliving.com">Engineer Living (ideas &amp; writing)</a> · <em>The Friction Deficit</em> (fiction, coming soon)</p>
+</footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
