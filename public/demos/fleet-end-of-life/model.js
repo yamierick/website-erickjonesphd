@@ -1,5 +1,6 @@
-// Power plant end-of-life forecast: pure functions over fleet.json (one MW series per case, zone, county, technology).
-// Data: SEAR Lab fleet end-of-life model v0.1 (preliminary), from EIA-860 (2025) and published lifetimes.
+// Power plant end-of-life forecast: pure functions over fleet.json (one MW series per case, zone, county, technology),
+// transformers.json (estimated), repower.json (wind repowering) and tonnes.json (materials, by weather zone).
+// Data: SEAR Lab end-of-life model (preliminary), from EIA-860 (2025), observed retirement ages and published sources.
 
 /** Technology groups, in stacking order (bottom first). */
 export const GROUPS = [
@@ -17,6 +18,7 @@ export const groupOf = (tech) => GROUP_OF[tech] || "other";
 export const ZONES = {
   COAST: "Coast", EAST: "East", FWEST: "Far West", NCENT: "North Central", NORTH: "North", SCENT: "South Central",
   SOUTH: "South", WEST: "West", PANHANDLE: "Panhandle (ERCOT-connected)", SE_TEXAS: "Southeast Texas", TX: "Unassigned zone",
+  OUT_OF_STATE: "Outside Texas (Kiamichi gas plant, Oklahoma)",
 };
 export const CASES = [
   { key: "early", label: "Shorter lives" },
@@ -64,18 +66,81 @@ export function summarize(agg) {
   };
 }
 
-/** Areas that have any data: zones (in ZONES order) and counties (A to Z). */
-export function areas(data) {
-  const z = new Set(data.rows.map((r) => r.z)), c = new Set(data.rows.filter((r) => r.z !== "TX").map((r) => r.c).filter(Boolean));  // TX rows: county names EIA-860 left unmatched
+// ---- transformers (estimated): transformers.json, one count and one MVA series per (class, zone, county) row
+export const TCLASSES = [
+  { key: "distribution", label: "Distribution", long: "Distribution transformers (on poles and pads, serving customers)" },
+  { key: "plant_padmount", label: "Pad-mount, in wind, solar and battery plants", long: "Pad-mount transformers inside wind, solar and battery plants" },
+  { key: "plant_power", label: "Step-up and main, at power plants", long: "Step-up and main power transformers at power plants" },
+  { key: "substation", label: "Transmission substation (ERCOT-wide only)", long: "Transmission substation transformers, 69 kV and up" },
+];
+
+/** Estimated transformers per year (count and MVA) by class, for a case and area. */
+export function aggregateTransformers(tdata, caseKey, area) {
+  const len = tdata.years.length;
+  const n = Object.fromEntries(TCLASSES.map((k) => [k.key, new Array(len).fill(0)]));
+  const mva = Object.fromEntries(TCLASSES.map((k) => [k.key, new Array(len).fill(0)]));
+  tdata.rows.forEach((row, i) => {
+    if (!inArea(row, area)) return;
+    const a = tdata.n[caseKey][i], b = tdata.mva[caseKey][i];
+    for (let y = 0; y < len; y++) { n[row.k][y] += a[y]; mva[row.k][y] += b[y]; }
+  });
+  return { years: tdata.years, n, mva };
+}
+
+/** Areas that have any data: zones (in ZONES order) and counties (A to Z), over one or more data files. */
+export function areas(...files) {
+  const rows = files.filter(Boolean).flatMap((d) => d.rows);
+  // TX: county names EIA-860 left unmatched; OUT_OF_STATE: one Oklahoma county. Both stay out of the county list.
+  const c = new Set(rows.filter((r) => r.z !== "TX" && r.z !== "OUT_OF_STATE").map((r) => r.c).filter(Boolean));
+  const z = new Set(rows.map((r) => r.z));
   return { zones: Object.keys(ZONES).filter((k) => z.has(k)), counties: [...c].sort((a, b) => a.localeCompare(b)) };
 }
+
+/** Wind repowering (new blades, hubs and nacelles on old towers): MW and turbines per year, for a case and area. */
+export function aggregateRepower(rdata, caseKey, area) {
+  const len = rdata.years.length, mw = new Array(len).fill(0), turbines = new Array(len).fill(0);
+  rdata.rows.forEach((row, i) => {
+    if (!inArea(row, area)) return;
+    for (let y = 0; y < len; y++) { mw[y] += rdata.mw[caseKey][i][y]; turbines[y] += rdata.turbines[caseKey][i][y]; }
+  });
+  return { years: rdata.years, mw, turbines };
+}
+
+export const MATERIALS = {
+  concrete: "Concrete", steel: "Steel", glass: "Glass", blade_composite: "Blade composite (glass fibre and resin)",
+  electrical_steel: "Electrical steel", cast_iron: "Cast iron", aluminium: "Aluminum", mineral_oil: "Transformer oil",
+  plastics: "Plastics", copper: "Copper", battery_cells: "Battery cells", enclosure_and_bos: "Battery enclosures and other parts",
+  silicon: "Silicon", paper_pressboard: "Paper and pressboard (transformer insulation)", chromium: "Chromium", nickel: "Nickel",
+  lead: "Lead", neodymium: "Neodymium", silver: "Silver", dysprosium: "Dysprosium", cobalt: "Cobalt", graphite: "Graphite",
+  lithium: "Lithium", manganese: "Manganese",
+};
+export const materialName = (m) => MATERIALS[m] || m.replace(/_/g, " ");
+
+/** Tonnes by material for a case and a weather zone ("" = all of ERCOT). Rows `within` another material (cell minerals
+ *  within battery_cells) are returned apart in `within` and are never part of `materials`. Each entry: {m, low, t, high}
+ *  as 25-year series. Sorted by 2026–2050 central tonnes, largest first. */
+export function aggregateTonnes(tdata, caseKey, zone) {
+  const len = tdata.years.length, acc = { main: {}, within: {} };
+  tdata.rows.forEach((row, i) => {
+    if (zone && row.z !== zone) return;
+    const box = row.w ? acc.within : acc.main;
+    const e = (box[row.m] ||= { m: row.m, low: new Array(len).fill(0), t: new Array(len).fill(0), high: new Array(len).fill(0) });
+    for (let y = 0; y < len; y++) { e.low[y] += tdata.low[caseKey][i][y]; e.t[y] += tdata.t[caseKey][i][y]; e.high[y] += tdata.high[caseKey][i][y]; }
+  });
+  const tot = (e) => e.t.reduce((s, v) => s + v, 0);
+  const sorted = (o) => Object.values(o).sort((a, b) => tot(b) - tot(a));
+  return { years: tdata.years, materials: sorted(acc.main), within: sorted(acc.within) };
+}
+
+/** The weather zone tonnes can show for an area: tonnes are by zone, so a county shows all of ERCOT. */
+export const tonnesZone = (area) => (area.startsWith("z:") ? area.slice(2) : "");
 
 // ---- formatting
 export const mw = (v) => Math.round(v).toLocaleString("en-US") + " MW";
 export const pct = (v) => Math.round(100 * v) + "%";
-/** "about 110,000" style rounding for prose. */
+/** "about 129,000" style rounding for prose: thousands from 10,000 up, hundreds from 1,000. */
 export function about(v) {
-  const step = v >= 50000 ? 10000 : v >= 5000 ? 1000 : v >= 1000 ? 100 : v >= 100 ? 10 : 1;
+  const step = v >= 10000 ? 1000 : v >= 1000 ? 100 : v >= 100 ? 10 : 1;
   return (Math.round(v / step) * step).toLocaleString("en-US");
 }
 export const areaName = (area) => !area ? "all of ERCOT" : area.startsWith("z:") ? `the ${ZONES[area.slice(2)] || area.slice(2)} weather zone` : `${area.slice(2)} County`;

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power plant end-of-life forecast · Erick C. Jones Jr., PhD, PE</title>
-<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries reach the end of their working lives each year from 2026 to 2050, by technology, weather zone and county.">
+<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries, and an estimate of how many transformers, reach the end of their working lives each year from 2026 to 2050, by weather zone and county, with wind repowering and the materials involved.">
 <link rel="canonical" href="https://www.erickjonesphd.com/demos/fleet-end-of-life/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="../css/demos.css">
 <style>
-  :root { --gas: #d0693a; --coal: #57534e; --nuclear: #2f9e74; --wind: #3f88c5; --solar: #e3ac2f; --battery: #8e5bb5; --other: #b9b2a8; }
+  :root { --gas: #d0693a; --coal: #57534e; --nuclear: #2f9e74; --wind: #3f88c5; --solar: #e3ac2f; --battery: #8e5bb5; --other: #b9b2a8; --tdist: #4b6a88; }
   @media (prefers-color-scheme: dark) {
-    :root { --gas: #ef8a55; --coal: #a8a29e; --nuclear: #4fc095; --wind: #6aaee6; --solar: #f2c457; --battery: #b48ad6; --other: #78716c; }
+    :root { --gas: #ef8a55; --coal: #a8a29e; --nuclear: #4fc095; --wind: #6aaee6; --solar: #f2c457; --battery: #b48ad6; --other: #78716c; --tdist: #8fb0cf; }
   }
   .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
     color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
@@ -36,6 +36,14 @@
   .g-nuclear { fill: var(--nuclear); background: var(--nuclear); } .g-wind { fill: var(--wind); background: var(--wind); }
   .g-solar { fill: var(--solar); background: var(--solar); } .g-battery { fill: var(--battery); background: var(--battery); }
   .g-other { fill: var(--other); background: var(--other); }
+  .t-distribution { fill: var(--tdist); background: var(--tdist); }
+  .t-plant_padmount { fill: var(--solar); background: var(--solar); } .t-plant_power { fill: var(--gas); background: var(--gas); }
+  .t-substation { fill: var(--battery); background: var(--battery); }
+  .tr { margin-top: 1.6rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .tr h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
+  .tr .est { display: inline-block; font-family: system-ui, sans-serif; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0 .5rem; margin-left: .4rem; vertical-align: 2px; }
+  .chart-head { font-family: system-ui, sans-serif; font-size: .85rem; font-weight: 600; margin: .9rem 0 .2rem; }
   .legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-family: system-ui, sans-serif; font-size: .8rem; margin: .3rem 0 0; padding: 0; list-style: none; }
   .legend li { display: flex; align-items: center; gap: .35rem; }
   .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; }
@@ -80,13 +88,20 @@
   <p class="note-published"><strong>What you can do here:</strong> see how many megawatts of today's ERCOT power plants and
   batteries reach the end of their expected working lives each year from 2026 to 2050, by technology. Narrow it to a
   weather zone or a county, switch between shorter and longer lifetimes, and tap a year to see what wears out then.
+  Below the plants, see an estimate of the transformers that wear out too, and the tonnes of material in all of it.
   Preliminary: see the caveats below.</p>
 
   <section class="panel" id="fleet">
-    <p class="takeaway">With middle-case lifetimes, about 110,000 MW of today's ERCOT power plants and batteries reach the end of
-    their working lives between 2026 and 2050, about 4,400 MW a year on average, rising to about 5,800 MW a year in the mid-2040s.
-    Wind farms are the largest share, about a third, followed by gas plants. With shorter lives the total is about 149,000 MW;
-    with longer lives, about 85,000 MW.</p>
+    <p class="takeaway">With middle-case lifetimes, about 129,000 MW of today's ERCOT power plants and batteries reach the end of
+    their working lives between 2026 and 2050, about 5,200 MW a year on average. Gas plants are the largest share, about 38%,
+    followed by wind farms, about 28%. The highest years are 2047 and 2048, when the South Texas Project's nuclear licences end.
+    With shorter lives the total is about 146,000 MW; with longer lives, about 90,000 MW.</p>
+    <p class="takeaway">Transformers wear out too. With middle-case lifetimes, an estimated 3.9 million distribution transformers
+    in ERCOT reach the end of their working lives between 2026 and 2050, about 157,000 a year, along with about 24,000 transformers
+    at power plants, most of them pad-mounts inside wind, solar and battery plants, and about 2,300 at transmission substations.
+    Transformers may well last longer than this assumes; with longer lives, the distribution estimate is about 2.4 million.</p>
+    <p class="takeaway">By weight, concrete dominates: about 22.6 million tonnes in the middle case, most of it in wind turbine
+    foundations, then about 8.5 million tonnes of steel. Each material is shown on its own below.</p>
     <p class="try" id="try"><span>Try this:</span>
       <button type="button" data-q="">All of ERCOT</button>
       <button type="button" data-q="?case=early">Shorter lives</button>
@@ -102,7 +117,8 @@
             <button type="button" data-v="central">Middle</button>
             <button type="button" data-v="late">Longer lives</button>
           </div>
-          <p class="hint">The three cases use the shortest, middle and longest lifetimes in the published sources (table below).</p>
+          <p class="hint">The three cases use shorter, middle and longer lifetimes from observed US retirement ages, nuclear licences
+          and published sources (table below).</p>
         </fieldset>
         <fieldset>
           <legend>Area</legend>
@@ -133,49 +149,122 @@
           <li><span class="sw g-wind"></span>Wind</li><li><span class="sw g-solar"></span>Solar</li><li><span class="sw g-battery"></span>Batteries</li>
           <li><span class="sw g-other"></span>Other (incl. flywheels)</li>
         </ul>
-        <p class="small-note" id="early-note" style="display:none">With shorter lives, many gas and coal plants are already near or past the assumed 30 years, so the first years run high.</p>
+        <p class="small-note" id="early-note" style="display:none">With shorter lives, many gas plants are already past their assumed lifetimes, so the first years run high.</p>
         <p class="boxhead"><span id="year-head">2026–2050, by technology</span> <button type="button" class="reset" id="year-clear" style="display:none">All years</button></p>
         <div class="table-wrap"><table class="list" id="year-table"></table></div>
         <p class="small-note" id="storage-note"></p>
+        <p class="small-note" id="repower-note"></p>
+
+        <div class="tr" id="tr" hidden>
+          <h3>Transformers reaching end of life <span class="est">Estimated</span></h3>
+          <p class="small-note">No public count of Texas transformers exists, so every transformer number here is an estimate. The same
+          lifetimes, area and view apply. Distribution transformers run about 100 times the number at power plants, so each has its own scale.</p>
+          <dl class="readout" id="tr-readout" aria-live="polite"></dl>
+          <p class="chart-head" id="tr-dist-head">Distribution transformers reaching end of life each year (estimated)</p>
+          <svg class="chart" id="tr-dist" role="img" aria-labelledby="tr-dist-title"><title id="tr-dist-title">Estimated distribution transformers reaching end of life each year</title></svg>
+          <p class="chart-head" id="tr-plant-head">Substation and power plant transformers reaching end of life each year (estimated)</p>
+          <svg class="chart" id="tr-plant" role="img" aria-labelledby="tr-plant-title"><title id="tr-plant-title">Estimated substation and power plant transformers reaching end of life each year</title></svg>
+          <ul class="legend">
+            <li><span class="sw t-substation"></span>Transmission substation (ERCOT-wide only)</li>
+            <li><span class="sw t-plant_padmount"></span>Pad-mount, in wind, solar and battery plants</li>
+            <li><span class="sw t-plant_power"></span>Step-up and main, at power plants</li>
+          </ul>
+          <p class="boxhead"><span id="tr-head">2026–2050, by kind (estimated)</span></p>
+          <div class="table-wrap"><table class="list" id="tr-table"></table></div>
+          <p class="small-note" id="tr-note"></p>
+        </div>
+
+        <div class="tr" id="mat" hidden>
+          <h3>Materials in what wears out <span class="est">Preliminary</span></h3>
+          <p class="small-note">Tonnes of each material in the plants, batteries, transformers and repowered turbines reaching end of
+          life, with a range from the published sources. Concrete would swamp any single total, so each material stands on its own.
+          <span id="mat-where"></span></p>
+          <p class="boxhead"><span>By material</span></p>
+          <div class="table-wrap"><table class="list" id="mat-table"></table></div>
+          <p class="small-note" id="mat-within"></p>
+        </div>
+        <p class="small-note" id="tr-error" hidden>Some of the estimates below the plant chart did not load. Reload the page to try again.</p>
       </div>
     </div>
   </section>
 
   <h2>What this is, and what it is not</h2>
   <ul class="caveats">
-    <li><strong>Preliminary.</strong> Version 0.1. The lifetimes for gas, nuclear, hydro and the small classes are proxies or placeholders.</li>
+    <li><strong>Preliminary.</strong> Simple-cycle gas, engines and the small classes have wide ranges.</li>
     <li><strong>Expected megawatts, not plant dates.</strong> Each plant's capacity is spread over the years its lifetime allows. The totals
-    are meaningful; the chart is not a forecast of when any one plant closes.</li>
+    and material flows are meaningful; the chart is not a forecast of when any one plant closes. Nuclear is the exception: it follows
+    licence dates.</li>
     <li><strong>Thermal plants by age only.</strong> Gas, coal and oil plants also close when they stop paying. That economic retirement
     is not in these numbers.</li>
-    <li><strong>Wind repowering is not counted.</strong> Owners often replace blades and nacelles on old towers at 11 to 13 years, so
-    blade waste comes earlier than these numbers suggest.</li>
+    <li><strong>Wind repowering is counted separately.</strong> Repowered turbines get new blades, hubs and nacelles but keep the tower;
+    the plant's own retirement year is unchanged.</li>
     <li>"End of life" means the end of the expected working life. A plant may be refurbished and keep running.</li>
-    <li>Today's fleet only: plants and batteries built after 2025 are not included. Transformers are not included.</li>
+    <li>Plants and batteries: today's fleet only. Those built after 2025 are not included.</li>
+  </ul>
+  <h3>Transformers</h3>
+  <ul class="caveats">
+    <li><strong>Estimated.</strong> No public count of Texas transformers exists. The distribution count is customers divided by
+    2.34 customers per transformer, a ratio derived from US totals; county numbers follow population.</li>
+    <li><strong>Transformers may last longer than assumed.</strong> Checks against NREL's and DOE's estimates of the installed base's
+    age point the same way for distribution and substation transformers. The longer-lives case is probably closest.</li>
+    <li><strong>Substation transformers are ERCOT-wide.</strong> About 6,270, from the number of Texas substations at 69 kV and up,
+    ERCOT's share and transformers per substation, held constant. There is no county breakdown.</li>
+    <li><strong>Distribution numbers grow with the population.</strong> They follow the Texas Demographic Center's mid projection, and
+    count both replacements and new connections.</li>
+    <li>Kinds: distribution transformers on poles and pads serving customers; step-up and main power transformers at power plants;
+    and pad-mount transformers inside wind, solar and battery plants, one per turbine or inverter block.</li>
+  </ul>
+  <h3>Wind repowering</h3>
+  <ul class="caveats">
+    <li><strong>Rates follow the tax credit.</strong> The middle case keeps 2021–2025's pace to 2028; the shorter-lives case keeps
+    2017–2020's faster pace, tapering in 2029. Federal law ends the credit for projects starting construction after 4 July 2026, so
+    there is nothing after 2029. The longer-lives case has none.</li>
+    <li><strong>Vintages are approximate.</strong> The share already repowered by 2025 comes from U.S. Geological Survey records,
+    which reset the online year for some retrofits.</li>
+  </ul>
+  <h3>Materials</h3>
+  <ul class="caveats">
+    <li><strong>Preliminary intensities.</strong> Every value is from a published source, with a low and a high from the sources'
+    ranges. Some are proxies: gas steam, oil and biomass plants use coal plant figures, and substation transformers use a 250 MVA unit's.</li>
+    <li><strong>Left out, with no source yet:</strong> simple-cycle gas turbines, gas engines, hydro and hydrogen storage.</li>
+    <li><strong>Concrete dominates the total.</strong> Most of it is wind turbine foundations, which are often removed only to about a
+    metre below ground.</li>
+    <li><strong>Older equipment may be heavier.</strong> Solar figures are for 2024 modules; older panels weigh more per MW. The
+    distribution transformer weight is from one manufacturer's 25 kVA unit.</li>
+    <li><strong>Battery chemistry is from global shares.</strong> EIA reports only "lithium-ion", so the share of LFP cells by year
+    (10% in 2015 to 90% in 2025) is global, and older units are treated as NMC.</li>
   </ul>
 
   <h2>Lifetimes in each case</h2>
   <div class="table-wrap">
   <table class="cases">
-    <thead><tr><th>Technology</th><th>Shorter lives</th><th>Middle</th><th>Longer lives</th></tr></thead>
+    <thead><tr><th>Technology</th><th>Shorter lives</th><th>Middle</th><th>Longer lives</th><th>Basis</th></tr></thead>
     <tbody>
-      <tr><td>Solar</td><td>IRENA early-loss curve</td><td>IRENA regular-loss curve</td><td>Regular-loss, stretched to a 35-year scale (SEAR Lab assumption)</td></tr>
-      <tr><td>Wind</td><td>20 years</td><td>25 years</td><td>30 years</td></tr>
-      <tr><td>Batteries</td><td>10 years</td><td>15 years</td><td>20 years</td></tr>
-      <tr><td>Coal and gas</td><td>30 years</td><td>50 years</td><td>54 years</td></tr>
-      <tr><td>Nuclear</td><td>60 years</td><td>70 years</td><td>80 years</td></tr>
+      <tr><td>Solar</td><td>30 years (early-loss)</td><td>30 years (regular-loss)</td><td>35 years</td><td>IRENA curves; the 35-year scale is a SEAR Lab assumption</td></tr>
+      <tr><td>Wind</td><td>20 years</td><td>25 years</td><td>30 years</td><td>Shape from observed US decommissioning</td></tr>
+      <tr><td>Batteries</td><td>10 years</td><td>15 years</td><td>20 years</td><td></td></tr>
+      <tr><td>Coal</td><td>44 years</td><td>50 years</td><td>57 years</td><td>Observed US retirement ages</td></tr>
+      <tr><td>Gas steam</td><td>43 years</td><td>50 years</td><td>58 years</td><td>Observed</td></tr>
+      <tr><td>Combined-cycle gas</td><td>33 years</td><td>39 years</td><td>50 years</td><td>Observed; a young fleet, so ages read short</td></tr>
+      <tr><td>Simple-cycle gas</td><td>33 years</td><td>39 years</td><td>48 years</td><td>Observed</td></tr>
+      <tr><td>Nuclear</td><td>Licence date</td><td>Licence date</td><td>Second renewal</td><td>NRC licence records</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="hint">Wind, battery, coal and gas figures are averages; gas uses coal's figures as a proxy.</p>
+  <p class="hint">Mean lifetimes. Observed ages are from US plants retired in 2002–2025 (EIA-860).</p>
 
   <h2 id="sources">Sources</h2>
   <ol class="sources">
     <li>Fleet: U.S. Energy Information Administration, Form EIA-860 (2025), generators in ERCOT.</li>
-    <li>Lifetimes: IRENA and IEA-PVPS (2016), <em>End-of-Life Management: Solar Photovoltaic Panels</em>; NREL Annual Technology
-    Baseline (2025); Rand et al. (2026), <em>Wind Energy</em>; Cooperman et al. (2021), <em>Resources, Conservation &amp; Recycling</em>;
-    Lichtenegger et al. (2020), <em>Waste Management</em>; NREL/TP-6A40-93281 (2025); PNNL-33283 (2022); EIA Today in Energy (2021, 2024).</li>
-    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): fleet end-of-life model, version 0.1.</li>
+    <li>Lifetimes: observed US retirement ages (EIA-860); NRC licence records; IRENA and IEA-PVPS (2016), <em>End-of-Life Management:
+    Solar Photovoltaic Panels</em>; NREL Annual Technology Baseline (2025); Rand et al. (2026), <em>Wind Energy</em>.</li>
+    <li>Repowering: USGS U.S. Wind Turbine Database; LBNL Land-Based Wind Market Reports.</li>
+    <li>Material intensities: NREL (2023), EC JRC (2020), Cooperman et al. (2021), IEA-PVPS Task 12 (2026), Jasper et al. (2026),
+    ICCT (2024) from Argonne GREET, ABB, Argonne (2010), IEA (2021).</li>
+    <li>Transformers (estimated): customers from EIA-861 (2025); county population from the Texas Demographic Center (Vintage 2024);
+    substations from HIFLD; counts, sizes and lifetimes from NREL (2024), DOE's 2024 distribution transformer rule, DOE (2014, 2024)
+    large power transformer reports, and manufacturer data.</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): equipment end-of-life model (preliminary).</li>
   </ol>
 </article>
 </main>
