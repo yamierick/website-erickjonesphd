@@ -15,6 +15,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 let D, B, KINDS, byId, state, shown = 25, raf = 0, urlTimer = null, dots = new Map();
 
+// Kinds whose REopt calibration runs are still to come (DFW GIS chat, 2026-12-07).
+const COMING = new Set(["Nursing home", "Police station", "Emergency shelter", "Senior housing (HUD)"]);
 const cls = (f) => { const c = sviClass(f.v); return c < 0 ? "sna" : "s" + c; };
 const svi = (f) => (f.v == null ? "no data" : `${f.v}th percentile`);
 
@@ -71,7 +73,8 @@ function card() {
     ["Hazard rating", `${esc(f.h ?? "no data")} <small>(census tract, FEMA National Risk Index)</small>`],
     ["Outage history", f.oh == null ? "no data" : `${f.oh} hours a year; longest ${num(f.ol)} hours <small>(${esc(f.co)} County, not the facility's own; 2018–2025)</small>`],
     ["Critical load", (f.kw == null ? "not estimated" : `${num(f.kw)} kW <small>(estimated: half of peak, capped at 2.5 MW)</small>`) + sn],
-    ["Backup power cost", (f.lo == null ? "cost not estimated yet" : `${costRange(f)} <small>(screening estimate, not a quote)</small>`) + sn],
+    ["Backup power cost", (f.lo != null ? `${costRange(f)} <small>(screening estimate, not a quote)</small>`
+      : COMING.has(KINDS[f.k]) ? "cost not estimated yet <small>(costs for these facility types are coming)</small>" : "cost not estimated yet") + sn],
     ["Program grant, at most", f.gm == null ? "–" : `${usd(f.gm)} <small>(${f.hi == null
       ? "$500 per kW of critical load; the cost is not estimated yet" : "lesser of $500 per kW of critical load and the cost"})</small>`],
     ["NOx in 48 hours", f.nox == null ? "–" : `up to ${f.nox} kg <small>(upper bound, at the federal limit)</small>`
@@ -109,7 +112,7 @@ function drawBase() {
   const [, , W, H] = B.viewBox;
   $("#map").setAttribute("viewBox", `0 0 ${W} ${H}`);
   const g = $("#base");
-  for (const t of B.tracts || []) g.appendChild(el("path", { d: t.d, class: "tract s" + sviClass(t.v) }));
+  for (const t of B.tracts || []) { const c = sviClass(t.v); g.appendChild(el("path", { d: t.d, class: "tract " + (c < 0 ? "sna" : "s" + c) })); }
   for (const c of B.counties) {
     const path = el("path", { d: c.d, class: "county" });
     g.appendChild(path);
