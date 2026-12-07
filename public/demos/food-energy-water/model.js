@@ -52,9 +52,9 @@ export function normalizeFarm(s) {
   return out;
 }
 
-/** The three published values of information for a belief (Table 4). */
+/** The three values of information for a belief (Table 4, as the public code gives it today). */
 export function valueBars(belief) {
-  const v = VALUES[belief];
+  const v = REPO_VALUES[belief];
   return [
     { key: "evkc", value: v.evkc },
     { key: "evkw", value: v.evkw },

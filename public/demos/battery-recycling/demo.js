@@ -1,7 +1,7 @@
 // DOM + SVG rendering and event wiring. All numbers come from model.js / data.js.
 import { BUILD_YEARS, NET_SETUP, DOE, FEED_G, P_UNIT } from "./data.js";
 import {
-  networkView, grindView, doeView, parseState, serializeState, DEFAULTS, nonHazGap,
+  networkView, grindView, doeView, parseState, serializeState, DEFAULTS,
 } from "./model.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -158,7 +158,6 @@ function renderP1() {
   const c = (a, b) => `<td class="${cen ? "on" : "off"}">${fmt(a)}</td><td class="${cen ? "off" : "on"}">${fmt(b)}</td>`;
   t.innerHTML = `<thead><tr><th scope="col">Year</th><th scope="col">Centralized plants</th><th scope="col">Decentralized modules</th></tr></thead><tbody>${
     BUILD_YEARS.map((r) => `<tr><td>${r.year}</td>${c(r.bm.cen, r.bm.dec)}</tr>`).join("")}</tbody>`;
-  $("#nonhaz-note").dataset.gap = nonHazGap().bn.toFixed(2);
 }
 
 // ------------------------------------------------------------------ panel 2

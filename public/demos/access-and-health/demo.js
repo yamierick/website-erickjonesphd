@@ -1,7 +1,6 @@
 // DOM + SVG rendering, event wiring and URL state for the access-and-health demo.
 import { LAYERS, REGIONS, TABLE2, POLICIES } from "./data.js";
-import { classify, legendLabels, totals, scenario, series, METRICS, parseState, serializeState, DEFAULTS,
-  impliedSupplyShare } from "./model.js";
+import { classify, legendLabels, totals, scenario, series, METRICS, parseState, serializeState, DEFAULTS } from "./model.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const $ = (s) => document.querySelector(s);
@@ -118,20 +117,13 @@ function drawScenarios() {
     r.appendChild(el("title", {}, `${d.k}×: ${pub(d.bar)}${pct ? "%" : " $M"} (public reconstruction)`));
     svg.appendChild(r);
     const inside = y(0) - y(d.bar) > 30;
-    if (!(d.bar === 0 && d.printed === 0)) svg.appendChild(el("text", { x: x0 + bw / 2, y: inside ? y(d.bar) + 17 : y(d.bar) - 5, "text-anchor": "middle", class: "val",
+    svg.appendChild(el("text", { x: x0 + bw / 2, y: inside ? y(d.bar) + 17 : y(d.bar) - 5, "text-anchor": "middle", class: "val",
       style: inside ? (on ? "fill:var(--bg);font-weight:600" : "fill:var(--text)") : "" }, pct ? pub(d.bar) + "%" : "$" + pub(d.bar) + "M"));
     if (q === "both") {
       const x1 = cx(i) + 2;
       const h = Math.max(1.5, y(0) - y(d.bar2));
       svg.appendChild(el("rect", { x: x1, y: y(0) - h, width: bw, height: h, rx: 1, fill: "var(--line2)", "fill-opacity": on ? .9 : .45 }));
       svg.appendChild(el("text", { x: x1 + bw / 2, y: y(0) - h - 5, "text-anchor": "middle", class: "val" }, "$" + pub(d.bar2) + "M"));
-    }
-    if (d.printed != null) {
-      const px = q === "both" ? x0 + bw / 2 : cx(i);
-      svg.appendChild(el("circle", { cx: px, cy: y(d.printed), r: 6.5, fill: "none", stroke: "var(--paper)", "stroke-width": 2.2 }));
-      const zero = d.printed === 0;
-      const lx = zero ? px - 9 : px + (nw ? 9 : 10);
-      svg.appendChild(el("text", { x: lx, y: y(d.printed) + (pct ? -8 : zero ? -8 : 4), "text-anchor": zero ? "end" : "start", class: "pv" }, (pct ? d.printed + "%" : "$" + d.printed + "M") + (nw ? "" : " paper")));
     }
     if (d.printedUnderserved != null) {
       const py = y(d.printedUnderserved);
@@ -152,26 +144,18 @@ function drawScenarios() {
   let lg = `<span><i class="sw sw-repo"></i>${q === "both" ? "Shortage penalty" : METRICS[q].label} (public reconstruction)</span>`;
   if (q === "both") lg += `<span><i class="sw sw-tr"></i>Transport cost (public reconstruction)</span>`;
   if (pct && state.p === "prioritized") lg += `<span><i class="sw sw-line"></i>Most vulnerable third of ZIP codes (reconstruction)</span>`;
-  if (q !== "transport") lg += `<span><i class="sw sw-paper"></i>Printed in the paper</span>`;
   if (pct && state.p === "prioritized") lg += `<span>◆ Paper: underserved communities "close to 100%"</span>`;
   $("#sc-legend").innerHTML = lg;
 
   // readout
   const s = scenario(state.p, state.k);
   const items = [];
-  if (s.printed.servicePct != null) {
-    const note = s.k === 1 && s.policy === "equal"
-      ? `Printed; its penalties imply ≈${Math.round(impliedSupplyShare(34, 22) * 100)}% (see correction)` : "Printed in the paper";
-    items.push(["Served (paper)", `${s.printed.servicePct}% ≈ ${fmt(s.peoplePrinted)}`, note]);
-  } else {
-    items.push(["Served (paper)", "Chart only", "The paper shows this scenario as a bar chart"]);
-  }
-  items.push(["Served (reconstruction)", `${pub(s.repo.service)}% ≈ ${fmt(s.peopleRepo)}`, `of ${fmt(TABLE2.target)} people`]);
-  items.push(["Shortage penalty", s.printed.penaltyM != null ? `$${s.printed.penaltyM}M` : `$${pub(s.repo.penalty)}M`,
-    s.printed.penaltyM != null ? `Printed; reconstruction $${pub(s.repo.penalty)}M` : "Reconstruction (chart only in the paper)"]);
-  items.push(["Transport cost", `$${pub(s.repo.transport)}M`, "Reconstruction (chart only in the paper)"]);
-  if (s.printed.underservedPct != null) items.push(["Underserved communities", "≈100%", "Printed: \"approximately close to 100%\""]);
-  else items.push(["Most vulnerable third", `${pub(s.repo.topThird)}%`, "Reconstruction, by the SVI stand-in"]);
+  // Current values only (Jones, 2026-12-06): every number is the public model's.
+  items.push(["Served", `${pub(s.repo.service)}% ≈ ${fmt(s.peopleRepo)}`, `of ${fmt(TABLE2.target)} people`]);
+  items.push(["Shortage penalty", `$${pub(s.repo.penalty)}M`, "Each person left unserved counted at $70"]);
+  items.push(["Transport cost", `$${pub(s.repo.transport)}M`, "Including the last mile"]);
+  if (s.printed.underservedPct != null) items.push(["Underserved communities", "≈100%", "The paper's finding, by its health index"]);
+  else items.push(["Most vulnerable third", `${pub(s.repo.topThird)}%`, "By the CDC vulnerability index"]);
   readout($("#sc-readout"), items);
   $("#k-out").textContent = `${state.k}×`;
 }

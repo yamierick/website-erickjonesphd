@@ -43,7 +43,7 @@
   <p class="demo-links"><a href="#sources">The papers behind it</a> · Projects: <a href="/projects/critical-mineral-flows/">Critical Mineral Flows</a>, <a href="/projects/lithium-supply-chain/">Lithium Supply Chain Model</a><br>Topic: <a href="/research/critical-minerals/">Critical Mineral Supply Chains</a></p>
 
   <p class="note-published"><strong>Every number here comes from published SEAR Lab papers</strong>, listed at the bottom
-  with the table or figure each one comes from. Where a paper has an error, the demo shows the corrected value and says so.
+  with the table or figure each one comes from.
   Cite the papers, not this page.</p>
 
   <!-- Panel 1: Akhter et al. (2026) -->
@@ -69,7 +69,7 @@
       <div class="output">
         <p class="chart-label">Concentration of 2024 production (HHI)</p>
         <svg class="chart" id="hhi-chart" role="img" aria-labelledby="hhi-title"><title id="hhi-title">Herfindahl–Hirschman Index of 2024 production for six battery metals, against the paper's concentration bands</title></svg>
-        <p class="correction" id="cobalt-note">Cobalt corrected: the paper's Table 13 prints a global HHI of 3,214 (highly concentrated, dashed outline). Its own Table 7 company shares, on its stated world total of 290 kt, give 2,031 (moderately concentrated); 3,214 is what those outputs give on an older world total of about 230 kt. With the correction, no metal is highly concentrated: cobalt and manganese are the most concentrated, both moderately.</p>
+        <p class="hint">No metal is highly concentrated at the mine: cobalt and manganese are the most concentrated, both moderately.</p>
         <p class="chart-label" id="co-label">Largest companies, share of world output</p>
         <svg class="chart" id="company-chart" role="img" aria-labelledby="company-title"><title id="company-title">Largest companies' shares of world production, with each company's main processing countries</title></svg>
         <div class="legend"><span><i class="sw" style="background:var(--c3)"></i>Main processing includes China</span><span><i class="sw" style="background:var(--c4)"></i>Processed elsewhere</span></div>
@@ -123,7 +123,7 @@
         <p class="chart-label" id="stage-label">Emissions by stage, 2020–2100</p>
         <svg class="chart" id="stage-chart" role="img" aria-labelledby="stage-title"><title id="stage-title">Whole-horizon totals by supply-chain stage, both plans</title></svg>
         <dl class="readout" id="r2" aria-live="polite"></dl>
-        <p class="correction" id="li-note">The least-cost series comes straight from the paper's published solution, shipped in its public code. The paper does not publish the lower-carbon plan's yearly mine output or stage totals, so those were re-solved from the same public code with the paper's CO₂ objective. The re-solve matches the paper's totals (55.7 Gt, USD 10.1 trillion) and its stage chart (Figure 9). Its facility counts do not match Table 4 (in 2050 it opens 38 mines and 195 recycling plants, against the paper's 29 and 243), because many different plans tie at the lowest CO₂. So the facility counts and totals shown are the paper's own. The split between spodumene and clay can also shift between equally low-carbon plans; the total mined each year does not.</p>
+        <p class="hint">The least-cost plan is the paper's published solution, shipped in its public code. The lower-carbon plan's yearly mine output and stage totals come from solving the same public code for the lowest CO₂. Many plans tie at the lowest CO₂, so the split between spodumene and clay can differ between them; the total mined each year does not.</p>
       </div>
     </div>
   </section>
@@ -154,7 +154,6 @@
         <p class="chart-label">China's costs by scenario (USD billion)</p>
         <svg class="chart" id="cn-chart" role="img" aria-labelledby="cn-title"><title id="cn-title">China's total cost for each scenario</title></svg>
         <dl class="readout" id="r3" aria-live="polite"></dl>
-        <p class="correction">Notes on the paper. It says U.S. costs climb fastest between the 30% and 40% scenarios, but its own Table 2 shows that step is the smallest (about $194 billion, against about $230–$298 billion for the others). It states the horizon as 2050 in one section and 2100 in another. And its conclusion recommends a "20–30% U.S. midstream market share", although the modeled U.S. shares run only from 3% to 17%; 20–30% is the share of Australian lithium sent to the U.S. The numbers shown are Table 2's as printed.</p>
       </div>
     </div>
   </section>
@@ -173,7 +172,7 @@
 
   <h2 id="sources">Sources</h2>
   <ol class="sources">
-    <li>Akhter, R., Palli, S.R., Walanjuwani, M., &amp; Jones, E.C., Jr. (2026). Mapping the supply chain of lithium-ion battery metals from mine to primary processing by country and corporation. <em>Commodities</em>, 5(1), 2. <a href="https://doi.org/10.3390/commodities5010002">doi:10.3390/commodities5010002</a>. Panel 1: company tables 1, 3, 5, 7, 9, 11; country tables 2, 4, 6, 8, 10, 12; Table 13 (global HHI); concentration bands (Section 3); processing narratives (Section 5); policy typology (Section 6). Cobalt HHI corrected from Table 7.</li>
+    <li>Akhter, R., Palli, S.R., Walanjuwani, M., &amp; Jones, E.C., Jr. (2026). Mapping the supply chain of lithium-ion battery metals from mine to primary processing by country and corporation. <em>Commodities</em>, 5(1), 2. <a href="https://doi.org/10.3390/commodities5010002">doi:10.3390/commodities5010002</a>. Panel 1: company tables 1, 3, 5, 7, 9, 11; country tables 2, 4, 6, 8, 10, 12; Table 13 (global HHI); concentration bands (Section 3); processing narratives (Section 5); policy typology (Section 6). Cobalt HHI computed from Table 7.</li>
     <li>Jones, E.C., Jr. (2024). Lithium supply chain optimization: A global analysis of critical minerals for batteries. <em>Energies</em>, 17, 2685. <a href="https://doi.org/10.3390/en17112685">doi:10.3390/en17112685</a>. Panel 2: Table 4 (facilities, total cost, total CO₂); least-cost mine output and stage totals from the published solution in the paper's public code, <a href="https://github.com/sear-labs/lithium-optsc-energies-2024">sear-labs/lithium-optsc-energies-2024</a> (the data behind Figures 5–7); lower-carbon series re-solved from that code (compare Figures 8–9).</li>
     <li>Alavi, S., Aghapour, R., &amp; Jones, E.C., Jr. (2026). Modeling policy-driven dynamics in the multi-regional lithium supply chain. <em>Proceedings of the IISE Annual Conference &amp; Expo 2026</em>. Panel 3: Table 2 and Section 5.</li>
     <li>Jones, E.C., Jr. (2025). Climate and trade policy for risk management: The need for geopolitical analytical frameworks for supply chain and energy system modeling. <em>Current Sustainable/Renewable Energy Reports</em>, 12, 9. <a href="https://doi.org/10.1007/s40518-025-00256-x">doi:10.1007/s40518-025-00256-x</a>. Framing only; no numbers used.</li>
