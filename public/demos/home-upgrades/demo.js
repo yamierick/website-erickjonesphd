@@ -1,5 +1,5 @@
 // Home upgrade calculator: inputs, readout and the monthly charts. All math is in model.js and runs in the browser.
-import { expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
+import { defaultElecId, expand, findRow, findMonthly, basis, defaultPrices, billChange, elecPerKwh, gasPerCcf, canGoAllElectric,
   num, usd, DEFAULTS, parseState, serializeState, suggestedGasArea } from "./model.js";
 
 const $ = (s) => document.querySelector(s);
@@ -19,8 +19,8 @@ let calc, rows, tariffs, T, known, state, prices, urlTimer, nctcog;
 const gasArea = () => state.gas || suggestedGasArea(state.fips);
 // Public source names for the tariff records (the records' own source notes are written for the analysts).
 const SOURCE = {
-  elec_all_in_typical: "Typical new 12-month fixed plan in the Oncor area: median of 90 plans on Power to Choose (PUCT), average price at 1,000 kWh",
-  elec_all_in_eia_texas: "Texas residential average price actually paid, October 2025 to September 2026 (U.S. EIA)",
+  elec_all_in_eia_texas: "Texas residential average price actually paid, October 2025 to September 2026, delivery included (U.S. EIA)",
+  elec_all_in_typical: "What shopping around might get you: median of 90 fixed 12-month plans in the Oncor area on Power to Choose (PUCT), price at 1,000 kWh",
   elec_delivery_per_kwh: "Oncor residential delivery charges, all riders (PUCT monthly report)",
   elec_delivery_fixed: "Oncor residential delivery charges (PUCT monthly report)",
   gas_per_ccf_dallas: "Atmos Energy Mid-Tex tariff, Rate R, City of Dallas",
@@ -145,7 +145,7 @@ function set(next) {
   state = next; render();
 }
 const gasDefaults = (area) => { const d = defaultPrices(tariffs, area); return { gasFixed: d.gasFixed, gasPerCcf: d.gasPerCcf }; };
-const freshPrices = () => ({ ...defaultPrices(tariffs, gasArea()), elecSource: "elec_all_in_typical" });
+const freshPrices = () => ({ ...defaultPrices(tariffs, gasArea()), elecSource: defaultElecId(tariffs) });
 
 function init() {
   const fill = (sel, opts) => { $(sel).innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); };
@@ -163,7 +163,7 @@ function init() {
   $("#compiled").textContent = `Prices compiled ${tariffs_compiled}.`;
   document.querySelectorAll("[data-elec]").forEach((b) => {
     const t = T[b.dataset.elec];
-    b.textContent = `${b.dataset.elec === "elec_all_in_typical" ? "Typical new plan" : "Texas average paid"} (${cents(t.value)})`;
+    b.textContent = `${b.dataset.elec === "elec_all_in_typical" ? "What shopping around might get you" : "Texas average paid"} (${cents(t.value)})`;
     b.addEventListener("click", () => { prices = { ...prices, planType: "all-in", elecRate: t.value, elecSource: b.dataset.elec }; render(); });
   });
 
@@ -181,7 +181,7 @@ function init() {
     // An all-in price is not an energy charge: switching clears the rate to the matching default (the user enters their own).
     const d = defaultPrices(tariffs, gasArea());
     prices = { ...prices, planType: v, elecRate: v === "energy-only" ? Math.round((d.elecRate - d.deliveryPerKwh) * 100) / 100 : d.elecRate,
-      elecSource: "elec_all_in_typical" };
+      elecSource: defaultElecId(tariffs) };
     render();
   });
   $("#allelec").addEventListener("change", (e) => { prices = { ...prices, allElectric: e.target.checked }; render(); });

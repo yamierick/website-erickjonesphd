@@ -29,12 +29,14 @@ export function savings(row, thermsPerCcf) {
   return { kwh, therms, ccf: therms / thermsPerCcf };
 }
 
+/** The electricity record marked default: true (EIA Texas average since 2026-12-07, Jones: "EIA average, 16¢"). */
+export const defaultElecId = (tariffs) => (tariffs.find((t) => t.default === true && t.unit === "cents/kWh") || { id: "elec_all_in_eia_texas" }).id;
 /** Default prices from the tariff records, by id. gasArea: "dallas" or "midtex". */
 export function defaultPrices(tariffs, gasArea = "dallas") {
   const v = (id) => tariffs.find((t) => t.id === id).value;
   return {
     planType: "all-in",                            // or "energy-only": then delivery is added to elecRate
-    elecRate: v("elec_all_in_typical"),            // ¢/kWh: all-in (includes delivery) or, for an energy-only plan, the energy charge
+    elecRate: v(defaultElecId(tariffs)),           // ¢/kWh: all-in (includes delivery) or, for an energy-only plan, the energy charge
     deliveryPerKwh: v("elec_delivery_per_kwh"),    // ¢/kWh
     deliveryFixed: v("elec_delivery_fixed"),       // $/month, never saved by an upgrade
     gasFixed: v(gasArea === "dallas" ? "gas_fixed_dallas" : "gas_fixed_midtex_cities"),   // $/month

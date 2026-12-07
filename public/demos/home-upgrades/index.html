@@ -66,8 +66,8 @@
   Laboratory's ResStock model (<a href="#sources">Sources</a>).</p>
 
   <section class="panel" id="calc">
-    <p class="takeaway">For a gas-heated single-family home in Dallas County, weatherizing is predicted to save about $730 a year at
-    today's DFW prices. A heat pump saves about $450.</p>
+    <p class="takeaway">For a gas-heated single-family home in Dallas County, weatherizing is predicted to save about $820 a year at
+    the Texas average electricity price (16¢ per kWh) and today's DFW gas prices. A heat pump saves about $400.</p>
     <div class="model out-first">
       <div class="controls">
         <fieldset>
@@ -96,8 +96,9 @@
             <label for="elec" id="elec-label">Electricity, all-in</label>
             <div class="row"><input type="number" id="elec" min="0" max="100" step="0.1" inputmode="decimal"><span class="unit">¢/kWh</span></div>
             <p class="src" id="elec-src"></p>
-            <p class="src"><button type="button" class="reset" data-elec="elec_all_in_typical"></button> ·
-              <button type="button" class="reset" data-elec="elec_all_in_eia_texas"></button></p>
+            <p class="src"><button type="button" class="reset" data-elec="elec_all_in_eia_texas"></button> ·
+              <button type="button" class="reset" data-elec="elec_all_in_typical"></button>
+              (2026-12-07 snapshot of fixed 12-month plans at 1,000 kWh)</p>
           </div>
           <div class="price" id="delivery-wrap" hidden>
             <label for="delivery">Oncor delivery, added per kWh</label>
@@ -181,7 +182,7 @@
     <li>Public Utility Commission of Texas, Power to Choose plan data (typical fixed-rate plan) and Oncor delivery charges.</li>
     <li>U.S. Energy Information Administration, Electric Power Monthly (Texas residential average price) and heat content of delivered natural gas.</li>
     <li>Atmos Energy Mid-Tex Division tariffs (Rate R) and gas cost rates, on file with the Railroad Commission of Texas.</li>
-    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a href="https://github.com/sear-labs/tx-home-energy-upgrades">Code (MIT licence)</a>, commit 001179f.</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a href="https://github.com/sear-labs/tx-home-energy-upgrades">Code (MIT licence)</a>, commit f27d5bb.</li>
   </ol>
 </article>
 </main>
