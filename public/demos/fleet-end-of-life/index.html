@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power plant end-of-life forecast · Erick C. Jones Jr., PhD, PE</title>
+<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries reach the end of their working lives each year from 2026 to 2050, by technology, weather zone and county.">
+<link rel="canonical" href="https://www.erickjonesphd.com/demos/fleet-end-of-life/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../css/demos.css">
+<style>
+  :root { --gas: #d0693a; --coal: #57534e; --nuclear: #2f9e74; --wind: #3f88c5; --solar: #e3ac2f; --battery: #8e5bb5; --other: #b9b2a8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --gas: #ef8a55; --coal: #a8a29e; --nuclear: #4fc095; --wind: #6aaee6; --solar: #f2c457; --battery: #b48ad6; --other: #78716c; }
+  }
+  .tool-tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: 0 0 .4rem; }
+  .panel { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .panel > .takeaway { font-size: 1.08rem; margin: .2rem 0 .6rem; max-width: var(--max); }
+  .output { position: relative; min-width: 0; }
+  .seg.wrap { flex-wrap: wrap; }
+  .seg button:focus-visible, .reset:focus-visible, .controls select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .controls select { width: 100%; margin-top: .25rem; font: .85rem system-ui, sans-serif; padding: .3rem;
+    background: var(--bg); color: var(--text); border: 1px solid var(--rule); border-radius: 4px; }
+  .model .readout div { border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .7rem; }
+  .readout dd small { display: block; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  .line { font-size: 1rem; margin: .8rem 0 .4rem; }
+  .chart .grid { stroke: var(--rule); stroke-width: 1; }
+  .chart text { font-size: 12px; }
+  .chart .axis-unit { fill: var(--muted); }
+  .chart .bar { cursor: pointer; outline: none; }
+  .chart .bar .hit { fill: transparent; }
+  .chart .bar:hover .hit, .chart .bar:focus-visible .hit { fill: var(--code-bg); fill-opacity: .6; }
+  .chart .bar.sel .hit { fill: none; stroke: var(--text); stroke-width: 1.5; }
+  .g-gas { fill: var(--gas); background: var(--gas); } .g-coal { fill: var(--coal); background: var(--coal); }
+  .g-nuclear { fill: var(--nuclear); background: var(--nuclear); } .g-wind { fill: var(--wind); background: var(--wind); }
+  .g-solar { fill: var(--solar); background: var(--solar); } .g-battery { fill: var(--battery); background: var(--battery); }
+  .g-other { fill: var(--other); background: var(--other); }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-family: system-ui, sans-serif; font-size: .8rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: .35rem; }
+  .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; vertical-align: -1px; }
+  .legend .sw { margin-right: 0; }
+  .boxhead { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 600; margin: 1rem 0 .3rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .boxhead .reset { font-weight: 400; }
+  .table-wrap { overflow-x: auto; max-width: 100%; }
+  table.list { border-collapse: collapse; width: 100%; font-family: system-ui, sans-serif; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  table.list th, table.list td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  table.list th { font-weight: 600; color: var(--muted); font-size: .74rem; }
+  table.list .n { text-align: right; }
+  table.list tr.tot td { font-weight: 600; }
+  .small-note { font-family: system-ui, sans-serif; font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+  #loading { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); }
+  .try { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: system-ui, sans-serif; font-size: .85rem; margin: 0 0 .6rem; }
+  .try span { color: var(--muted); }
+  .try button { font: inherit; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px;
+    padding: .25rem .75rem; cursor: pointer; }
+  .try button.on { background: var(--accent); color: var(--bg); }
+  .try button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .caveats { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); padding-left: 1.2rem; }
+  .caveats li { margin: .15rem 0; }
+  table.cases { border-collapse: collapse; font-family: system-ui, sans-serif; font-size: .82rem; }
+  table.cases th, table.cases td { text-align: left; padding: .25rem .6rem; border-bottom: 1px solid var(--rule); }
+  table.cases th { color: var(--muted); font-weight: 600; font-size: .74rem; }
+  @media (max-width: 800px) {
+    .controls { display: grid; gap: 0; }
+    .model.out-first .output { order: -1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-title" href="/">Erick C. Jones Jr., PhD, PE</a>
+  <nav><a href="/about/">About</a><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="/teaching/">Teaching</a><a href="/resources/">Resources</a><a href="/interactive/">Interactives</a><a href="/beyond/">Beyond</a></nav>
+</header>
+<main class="wide">
+<article>
+  <p class="tool-tag">SEAR Lab tool</p>
+  <h1>Power plant end-of-life forecast: how much of the ERCOT fleet wears out each year?</h1>
+  <p class="subhead">Wind farms, solar panels, batteries and gas plants all have working lives. When do today's reach the end of theirs?</p>
+  <p class="note-published"><strong>What you can do here:</strong> see how many megawatts of today's ERCOT power plants and
+  batteries reach the end of their expected working lives each year from 2026 to 2050, by technology. Narrow it to a
+  weather zone or a county, switch between shorter and longer lifetimes, and tap a year to see what wears out then.
+  Preliminary: see the caveats below.</p>
+
+  <section class="panel" id="fleet">
+    <p class="takeaway">With middle-case lifetimes, about 110,000 MW of today's ERCOT power plants and batteries reach the end of
+    their working lives between 2026 and 2050, about 4,400 MW a year on average, rising to about 5,800 MW a year in the mid-2040s.
+    Wind farms are the largest share, about a third, followed by gas plants. With shorter lives the total is about 149,000 MW;
+    with longer lives, about 85,000 MW.</p>
+    <p class="try" id="try"><span>Try this:</span>
+      <button type="button" data-q="">All of ERCOT</button>
+      <button type="button" data-q="?case=early">Shorter lives</button>
+      <button type="button" data-q="?area=z%3AFWEST">Far West (wind and solar)</button>
+      <button type="button" data-q="?view=total">Running total</button>
+    </p>
+    <div class="model out-first">
+      <div class="controls">
+        <fieldset>
+          <legend>Lifetimes</legend>
+          <div class="seg wrap" id="case">
+            <button type="button" data-v="early">Shorter lives</button>
+            <button type="button" data-v="central">Middle</button>
+            <button type="button" data-v="late">Longer lives</button>
+          </div>
+          <p class="hint">The three cases use the shortest, middle and longest lifetimes in the published sources (table below).</p>
+        </fieldset>
+        <fieldset>
+          <legend>Area</legend>
+          <label>Weather zone or county
+            <select id="area"><option value="">All of ERCOT</option></select></label>
+          <p class="hint">ERCOT's weather zones. Panhandle: ERCOT-connected wind farms and a battery in counties whose customers
+          are served outside ERCOT.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Show</legend>
+          <div class="seg wrap" id="view">
+            <button type="button" data-v="year">Each year</button>
+            <button type="button" data-v="total">Running total</button>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button type="button" class="reset js-reset">Reset</button>
+          <button type="button" class="reset js-share">Copy link</button>
+        </div>
+      </div>
+      <div class="output">
+        <p id="loading">Loading the fleet…</p>
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+        <p class="line" id="line"></p>
+        <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title">MW reaching end of life each year</title></svg>
+        <ul class="legend">
+          <li><span class="sw g-gas"></span>Gas</li><li><span class="sw g-coal"></span>Coal</li><li><span class="sw g-nuclear"></span>Nuclear</li>
+          <li><span class="sw g-wind"></span>Wind</li><li><span class="sw g-solar"></span>Solar</li><li><span class="sw g-battery"></span>Batteries</li>
+          <li><span class="sw g-other"></span>Other (incl. flywheels)</li>
+        </ul>
+        <p class="small-note" id="early-note" style="display:none">With shorter lives, many gas and coal plants are already near or past the assumed 30 years, so the first years run high.</p>
+        <p class="boxhead"><span id="year-head">2026–2050, by technology</span> <button type="button" class="reset" id="year-clear" style="display:none">All years</button></p>
+        <div class="table-wrap"><table class="list" id="year-table"></table></div>
+        <p class="small-note" id="storage-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <h2>What this is, and what it is not</h2>
+  <ul class="caveats">
+    <li><strong>Preliminary.</strong> Version 0.1. The lifetimes for gas, nuclear, hydro and the small classes are proxies or placeholders.</li>
+    <li><strong>Expected megawatts, not plant dates.</strong> Each plant's capacity is spread over the years its lifetime allows. The totals
+    are meaningful; the chart is not a forecast of when any one plant closes.</li>
+    <li><strong>Thermal plants by age only.</strong> Gas, coal and oil plants also close when they stop paying. That economic retirement
+    is not in these numbers.</li>
+    <li><strong>Wind repowering is not counted.</strong> Owners often replace blades and nacelles on old towers at 11 to 13 years, so
+    blade waste comes earlier than these numbers suggest.</li>
+    <li>"End of life" means the end of the expected working life. A plant may be refurbished and keep running.</li>
+    <li>Today's fleet only: plants and batteries built after 2025 are not included. Transformers are not included.</li>
+  </ul>
+
+  <h2>Lifetimes in each case</h2>
+  <div class="table-wrap">
+  <table class="cases">
+    <thead><tr><th>Technology</th><th>Shorter lives</th><th>Middle</th><th>Longer lives</th></tr></thead>
+    <tbody>
+      <tr><td>Solar</td><td>IRENA early-loss curve</td><td>IRENA regular-loss curve</td><td>Regular-loss, stretched to a 35-year scale (SEAR Lab assumption)</td></tr>
+      <tr><td>Wind</td><td>20 years</td><td>25 years</td><td>30 years</td></tr>
+      <tr><td>Batteries</td><td>10 years</td><td>15 years</td><td>20 years</td></tr>
+      <tr><td>Coal and gas</td><td>30 years</td><td>50 years</td><td>54 years</td></tr>
+      <tr><td>Nuclear</td><td>60 years</td><td>70 years</td><td>80 years</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Wind, battery, coal and gas figures are averages; gas uses coal's figures as a proxy.</p>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="sources">
+    <li>Fleet: U.S. Energy Information Administration, Form EIA-860 (2025), generators in ERCOT.</li>
+    <li>Lifetimes: IRENA and IEA-PVPS (2016), <em>End-of-Life Management: Solar Photovoltaic Panels</em>; NREL Annual Technology
+    Baseline (2025); Rand et al. (2026), <em>Wind Energy</em>; Cooperman et al. (2021), <em>Resources, Conservation &amp; Recycling</em>;
+    Lichtenegger et al. (2020), <em>Waste Management</em>; NREL/TP-6A40-93281 (2025); PNNL-33283 (2022); EIA Today in Energy (2021, 2024).</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): fleet end-of-life model, version 0.1.</li>
+  </ol>
+</article>
+</main>
+<footer class="site-footer">
+  <p><a href="mailto:erick.jones@uta.edu">erick.jones@uta.edu</a> · <a href="https://scholar.google.com/citations?hl=en&amp;user=03RL76wAAAAJ">Google Scholar</a> · <a href="https://www.linkedin.com/in/erickjones2/">LinkedIn</a> · <a href="https://github.com/yamierick">GitHub</a> · <a href="https://searlab.uta.edu/">SEAR Lab</a></p>
+  <p class="constellation">Professional site · <a href="https://engineerliving.com">Engineer Living (ideas &amp; writing)</a> · <em>The Friction Deficit</em> (fiction, coming soon)</p>
+</footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
