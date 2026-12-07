@@ -339,7 +339,11 @@ function renderB() {
 }
 
 // ---------------------------------------------------------------- (c) communities
-const markMetric = seg($("#c-metric"), DER_METRICS, (v) => { state.derMetric = v; renderC(); writeUrl(); });
+// System cost is held off the page (2026-12-06): the repository's total_cost counts the communities' payments to
+// the utility on top of the utility's own cost of that power. Restore it once Jones rules on the definition.
+const SHOWN_METRICS = DER_METRICS.filter((m) => m.key !== "cost");
+if (!SHOWN_METRICS.some((m) => m.key === state.derMetric)) state.derMetric = "share";
+const markMetric = seg($("#c-metric"), SHOWN_METRICS, (v) => { state.derMetric = v; renderC(); writeUrl(); });
 const cN = $("#c-n");
 cN.addEventListener("input", () => { state.derN = DER_N[Number(cN.value)]; renderC(); writeUrl(); });
 
@@ -387,7 +391,6 @@ function renderC() {
   const p = derNow(idx);
   readout($("#c-readout"), [
     ["Community share", `${f1(p.share)}%`, "of all the system's electricity"],
-    ["Total cost of serving everyone", `$${p.cost.toFixed(2)}M`, `${p.costChange >= 0 ? "+" : "−"}$${Math.abs(p.costChange).toFixed(2)}M a year vs no community`],
     ["Utility's price", `${f1(p.utilPrice * 100)}¢/kWh`, "to its other customers"],
     ["A generating community pays", `${f1(p.commPrice * 100)}¢/kWh`, "less than the utility's price"],
     ["Bought from the utility as backup", `${Math.round(p.backup)}%`, "of the community's own use"],
@@ -395,7 +398,6 @@ function renderC() {
   ]);
   const foot = {
     share: "Share of the whole system's 120 GWh a year made by the communities' own generation (each community uses 3.0 GWh a year).",
-    cost: "Total yearly cost of serving everyone, the utility and the communities together. The dashed line is the cost when no community makes its own power.",
     price: "What the utility charges the customers it still serves. It rises steadily as the utility sells less and spreads its fixed costs over fewer customers.",
   }[state.derMetric];
   $("#c-foot").textContent = foot;
