@@ -37,11 +37,20 @@
   .map #tracts path { stroke: none; cursor: pointer; }
   .map.zoomed #tracts path { stroke: var(--bg); stroke-width: .5; vector-effect: non-scaling-stroke; }
   .map #tracts path.dim { opacity: .22; }
-  .map #lihtc-layer path { fill: none; stroke: var(--text); stroke-width: 1.1; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .map .prop { fill: var(--text); stroke: var(--bg); stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .map .prop.on { fill: var(--accent); stroke-width: 2; }
+  .map .nb { fill: transparent; stroke: var(--accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .map .nb:hover { fill: var(--accent); fill-opacity: .12; }
+  .map .nb.on { stroke: var(--text); stroke-width: 3; fill: var(--accent); fill-opacity: .15; }
+  .search { display: flex; gap: .4rem; align-items: center; }
+  .search input { flex: 1; min-width: 0; font: .85rem system-ui, sans-serif; padding: .3rem; background: var(--bg); color: var(--text);
+    border: 1px solid var(--rule); border-radius: 4px; margin-top: .25rem; }
   .map .selp { fill: none; stroke: var(--text); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
   .legend { margin-top: .4rem; }
   .legend .sw { border-radius: 2px; }
-  .legend .sw.lihtc { background: none; border: 1.5px solid var(--text); }
+  .legend .sw.dot { background: var(--text); border-radius: 50%; width: .6rem; height: .6rem; }
+  .legend .sw.nbsw { background: none; border: 1.5px solid var(--accent); }
+  .credit { font-family: system-ui, sans-serif; font-size: .74rem; color: var(--muted); margin: .3rem 0 0; }
   .model .readout div { border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .7rem; }
   .readout dd small { display: block; font-size: .72rem; color: var(--muted); margin-top: .15rem; }
   .boxhead { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 600; margin: 1rem 0 .3rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
@@ -76,8 +85,9 @@
   <p class="subhead">Which Texas neighborhoods spend the biggest share of their income on home energy, and what would fixing their homes save?</p>
   <p class="note-published"><strong>What you can do here:</strong> pick a county, or all of Texas or North Texas, and see for each
   census tract how much of their income low-income households spend on electricity and gas, how many spend more than 6%, and
-  what weatherizing or a heat pump would save them each year. Click a tract for its numbers, or use the list of tracts to start
-  with. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
+  what weatherizing or a heat pump would save them each year. Search for a city or ZIP code, click a tract for its numbers, or use
+  the list of tracts to start with. Show tax-credit apartment properties, or neighborhood association areas in Dallas, Fort Worth
+  and Arlington, and click one for its numbers. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
 
   <section class="panel" id="screen">
     <p class="takeaway">About 4.2 million Texas households are low-income. On average they spend 6.3% of their income on home
@@ -93,6 +103,10 @@
           <label for="county">Or pick a county
             <select id="county"><option value="">(none)</option></select>
           </label>
+          <label for="place">Or find a city or ZIP code</label>
+          <div class="search"><input id="place" list="places" placeholder="e.g. Arlington or 75215" autocomplete="off">
+            <button type="button" class="reset" id="clear-place" hidden>Clear</button></div>
+          <datalist id="places"></datalist>
           <p class="hint">North Texas is the 16 counties of the North Central Texas Council of Governments (NCTCOG).</p>
         </fieldset>
         <fieldset>
@@ -103,7 +117,18 @@
             <button type="button" data-v="weatherize">Weatherizing saves</button>
             <button type="button" data-v="heatpump">Heat pump saves</button>
           </div>
-          <label class="check"><input type="checkbox" id="lihtc"> Outline tracts with tax-credit apartments</label>
+          <p class="hint" style="margin-top:.6rem"><strong>Transportation cost (modelled, HUD/DOT Location Affordability Index, 2012–2016 data)</strong></p>
+          <div class="seg wrap" id="show-t">
+            <button type="button" data-v="transport">Family at 80% AMI</button>
+            <button type="button" data-v="transportSP">Single parent at 50% AMI</button>
+            <button type="button" data-v="homePlus">Home + transportation</button>
+          </div>
+          <p class="hint">These are modelled households, the same in every tract, so differences show the effect of place, not of who
+          lives there. "Home + transportation" adds the home energy burden of low-income households (2022) to the transportation share
+          for a modelled family at 80% of area median income: two different households and years.</p>
+          <label class="check"><input type="checkbox" id="lihtc"> Show tax-credit apartment properties</label>
+          <label class="check"><input type="checkbox" id="nbcheck"> Show neighborhood association areas (Dallas, Fort Worth, Arlington)</label>
+          <p class="hint">With neighborhoods shown, a click inside one picks the neighborhood rather than the tract.</p>
         </fieldset>
         <div class="actions">
           <button type="button" class="reset js-reset">Reset</button>
@@ -113,8 +138,10 @@
       <div class="output" id="map-wrap">
         <p id="loading">Loading the map (about 1 MB)…</p>
         <svg class="map" id="map" role="img" aria-labelledby="map-title"><title id="map-title">Map of Texas census tracts</title>
-          <g id="tracts"></g><g id="lihtc-layer" style="display:none"></g><g id="sel-layer"></g></svg>
+          <g id="tracts"></g><g id="sel-layer"></g><g id="areas-layer" transform="scale(0.1)" style="display:none"></g><g id="props-layer" style="display:none"></g></svg>
         <div class="legend" id="legend"></div>
+        <p class="credit" id="nb-credit" hidden>Neighborhood boundaries: City of Fort Worth (CC BY 4.0), City of Dallas, City of Arlington.</p>
+        <p class="credit" id="layer-error" hidden>That layer did not load. Reload the page to try again.</p>
         <p class="area-line" id="area-line"></p>
         <p class="boxhead" id="area-name">Texas</p>
         <dl class="readout" id="area" aria-live="polite"></dl>
@@ -122,6 +149,16 @@
           <p class="boxhead"><span id="tract-name"></span> <button type="button" class="reset" id="clear-tract">Clear</button></p>
           <dl class="readout" id="tract" aria-live="polite"></dl>
           <p class="geoid" id="tract-geoid"></p>
+        </div>
+        <div id="prop-box" hidden>
+          <p class="boxhead"><span id="prop-name"></span> <button type="button" class="reset" id="clear-prop">Clear</button></p>
+          <dl class="readout" id="prop" aria-live="polite"></dl>
+          <p class="geoid" id="prop-note"></p>
+        </div>
+        <div id="nb-box" hidden>
+          <p class="boxhead"><span id="nb-name"></span> <button type="button" class="reset" id="clear-nb">Clear</button></p>
+          <dl class="readout" id="nb" aria-live="polite"></dl>
+          <p class="geoid" id="nb-note"></p>
         </div>
       </div>
     </div>
@@ -140,6 +177,11 @@
     <li>Real savings vary from home to home.</li>
     <li>Tract figures are averages: some homes in a tract spend far more than the average, some far less.</li>
     <li>"Low-income" means at or below 80% of the area's median income. The 6% line is a common benchmark for an unaffordable energy bill.</li>
+    <li>For a tax-credit property, the share of income and savings are its census tract's, labelled "in this neighborhood"; they are not measured for the building.</li>
+    <li>Transportation figures are modelled by the HUD/DOT Location Affordability Index from 2012–2016 survey data on 2010 tracts,
+    carried to 2020 tracts by where homes are. They describe typical households, not the people who live in each tract, and run about
+    four times the size of home energy costs.</li>
+    <li>Neighborhood figures split each tract's numbers by where homes are (2020 census blocks). Where nearly all of an area's homes sit in one tract, the figures are that tract's. Association areas can overlap.</li>
   </ul>
 
   <h2 id="sources">Sources</h2>
@@ -147,7 +189,9 @@
     <li>U.S. Department of Energy, Low-Income Energy Affordability Data (LEAD) Tool, 2022 update: household energy spending and income, by census tract.</li>
     <li>National Renewable Energy Laboratory, ResStock (2025): savings from weatherization and heat-pump upgrades.</li>
     <li>U.S. Department of Housing and Urban Development, Low-Income Housing Tax Credit database: tax-credit apartment properties.</li>
-    <li>U.S. Census Bureau, census tract boundaries (simplified for the web).</li>
+    <li>U.S. Census Bureau, census tract boundaries (simplified for the web) and 2020 census block housing counts; place and ZIP code (ZCTA) boundaries for search.</li>
+    <li>HUD/DOT Location Affordability Index v3: modelled transportation costs, by census tract.</li>
+    <li>Neighborhood boundaries: City of Fort Worth, Neighborhood Organizations (CC BY 4.0); City of Dallas, Neighborhood and Homeowner Associations; City of Arlington, Neighborhoods.</li>
     <li>Combined by the SEAR Lab, University of Texas at Arlington (2026).</li>
   </ol>
 </article>

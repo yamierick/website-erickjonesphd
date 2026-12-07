@@ -35,6 +35,30 @@ export const METRICS = {
     fmt: (v) => usd(v),
     legend: ["under $200", "$200–299", "$300–399", "$400–499", "$500 or more"],
   },
+  transport: {
+    label: "Transportation cost for a modelled family at 80% of area median income",
+    short: "Transportation, family at 80% AMI",
+    key: "tf", ramp: "warm", transport: true,
+    breaks: [0.20, 0.25, 0.30, 0.35],
+    fmt: (v) => pct(v),
+    legend: ["under 20%", "20–25%", "25–30%", "30–35%", "35% or more"],
+  },
+  transportSP: {
+    label: "Transportation cost for a modelled single parent at 50% of area median income",
+    short: "Transportation, single parent at 50% AMI",
+    key: "ts", ramp: "warm", transport: true,
+    breaks: [0.30, 0.35, 0.40, 0.45],
+    fmt: (v) => pct(v),
+    legend: ["under 30%", "30–35%", "35–40%", "40–45%", "45% or more"],
+  },
+  homePlus: {
+    label: "Home energy burden of low-income households (2022) + transportation share for a modelled family at 80% of area median income",
+    short: "Home + transportation",
+    key: "ht", ramp: "warm", transport: true,
+    breaks: [0.25, 0.30, 0.35, 0.40],
+    fmt: (v) => pct(v),
+    legend: ["under 25%", "25–30%", "30–35%", "35–40%", "40% or more"],
+  },
 };
 export const METRIC_KEYS = Object.keys(METRICS);
 export const VIEWS = { texas: "All of Texas", nctcog: "North Texas (16 counties)" };
@@ -48,14 +72,21 @@ export function classOf(metric, v) {
   return i;
 }
 
-/** Totals for a set of tracts. Averages are weighted by low-income households. */
+/** Totals for a set of tracts. Home-energy averages are weighted by low-income households; the modelled
+ *  transportation shares by all households (as the source's headline figures are); home + transportation by
+ *  low-income households. */
 export function summarize(tracts) {
   let hh = 0, li = 0, a6 = 0, tc = 0, ebW = 0, ebN = 0, wxW = 0, wxN = 0, hpW = 0, hpN = 0;
+  let tfW = 0, tfN = 0, tsW = 0, tsN = 0, tkW = 0, tkN = 0, htW = 0, htN = 0;
   for (const t of tracts) {
     hh += t.hh; li += t.li; a6 += t.a6; tc += t.tc;
     if (t.eb != null) { ebW += t.eb * t.li; ebN += t.li; }
     if (t.wx != null) { wxW += t.wx * t.li; wxN += t.li; }
     if (t.hp != null) { hpW += t.hp * t.li; hpN += t.li; }
+    if (t.tf != null) { tfW += t.tf * t.hh; tfN += t.hh; }
+    if (t.ts != null) { tsW += t.ts * t.hh; tsN += t.hh; }
+    if (t.tk != null) { tkW += t.tk * t.hh; tkN += t.hh; }
+    if (t.ht != null) { htW += t.ht * t.li; htN += t.li; }
   }
   return {
     tracts: tracts.length, households: hh, lowIncome: li, above6: a6, taxCredit: tc,
@@ -63,6 +94,8 @@ export function summarize(tracts) {
     weatherize: wxN ? wxW / wxN : null,
     heatpump: hpN ? hpW / hpN : null,
     above6Share: li ? a6 / li : null,
+    transport: tfN ? tfW / tfN : null, transportSP: tsN ? tsW / tsN : null,
+    transportCost: tkN ? tkW / tkN : null, homePlus: htN ? htW / htN : null,
   };
 }
 
@@ -86,7 +119,9 @@ export function topCounties(tracts, k = 5) {
 }
 
 // ---- URL state: ?view=texas|nctcog&show=burden|above6|weatherize|heatpump&county=Name&tract=GEOID&lihtc=1
-export const DEFAULTS = { view: "texas", show: "burden", county: "", tract: "", lihtc: false };
+//      &nb=1 (neighborhood areas) &prop=<tax-credit property id> &area=<neighborhood area id> &place=<search label>
+// prop, area and place are checked against their layers after those load.
+export const DEFAULTS = { view: "texas", show: "burden", county: "", tract: "", lihtc: false, nb: false, prop: "", area: "", place: "" };
 
 export function parseState(search, countyNames = null, tractIds = null) {
   const p = new URLSearchParams(search);
@@ -98,6 +133,13 @@ export function parseState(search, countyNames = null, tractIds = null) {
   const t = p.get("tract") || "";
   if (/^48\d{9}$/.test(t) && (!tractIds || tractIds.has(t))) s.tract = t;
   s.lihtc = p.get("lihtc") === "1";
+  s.nb = p.get("nb") === "1";
+  const pr = p.get("prop") || "";
+  if (/^[A-Za-z0-9-]{3,24}$/.test(pr)) { s.prop = pr; s.lihtc = true; }
+  const ar = p.get("area") || "";
+  if (/^[a-z_]+:\d+$/.test(ar)) { s.area = ar; s.nb = true; }
+  const pl = p.get("place") || "";
+  if (pl && pl.length <= 80) s.place = pl;
   return s;
 }
 
@@ -108,6 +150,10 @@ export function serializeState(s) {
   if (s.county) p.set("county", s.county);
   if (s.tract) p.set("tract", s.tract);
   if (s.lihtc) p.set("lihtc", "1");
+  if (s.nb) p.set("nb", "1");
+  if (s.prop) p.set("prop", s.prop);
+  if (s.area) p.set("area", s.area);
+  if (s.place) p.set("place", s.place);
   const q = p.toString();
   return q ? "?" + q : "";
 }
