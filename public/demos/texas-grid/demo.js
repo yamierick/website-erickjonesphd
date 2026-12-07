@@ -2,9 +2,9 @@
 import { GEN_GROUPS, SEASONS, TIMES, HEX_URL, TX_YEARS, DER_N, DC, DC_GRID_BASELINE, DC_LOAD_MW, DC_CAP_KEYS } from "./data.js";
 import {
   viewIndex, hexPath, mapCells, mixSummary,
-  TX_VIEWS, txSeries, txDiff, txYearSummary, electrificationGain,
-  DER_METRICS, derChart, derPoint,
-  FUEL_KINDS, dcScenario, dcGasRange,
+  TX_VIEWS, txSeries, txDiff, txYearSummary,
+  DER_METRICS, derCurrent, derNow,
+  FUEL_KINDS, dcScenario,
   DEFAULTS, parseState, serializeState,
 } from "./model.js";
 
@@ -108,6 +108,12 @@ const markSeason = seg($("#a-season"), SEASONS, (v) => { state.season = v; rende
 const markTime = seg($("#a-time"), TIMES, (v) => { state.time = v; renderA(); writeUrl(); });
 const markHi = seg($("#a-hi"), [{ key: "all", label: "All" }, ...GEN_GROUPS.map((g) => ({ ...g, color: COLOR[g.key] }))],
   (v) => { state.hi = v; renderA(); writeUrl(); });
+// "Try this" chips above the map: each sets season and time of day in one tap.
+document.querySelectorAll("#a-try button").forEach((b) => b.addEventListener("click", () => {
+  state.season = b.dataset.s; state.time = b.dataset.t; renderA(); writeUrl();
+}));
+// The contents list starts folded on a phone, so the map is near the top.
+if (window.matchMedia("(max-width: 700px)").matches) $("#contents")?.removeAttribute("open");
 
 function buildMap() {
   clearSvg(aSvg);
@@ -162,6 +168,10 @@ function buildMap() {
 
 function renderA() {
   markSeason(state.season); markTime(state.time); markHi(state.hi);
+  document.querySelectorAll("#a-try button").forEach((b) => {
+    const on = b.dataset.s === state.season && b.dataset.t === state.time;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
   const t = TIMES.find((o) => o.key === state.time);
   $("#a-hours").textContent = `${t.label}: ${t.hours}, local time.${state.season === "winter" ? " Winter is December to February." : ""}`;
   if (!HEX) return;
@@ -240,7 +250,7 @@ function renderB() {
   const n = TX_YEARS.length, slot = (W - L - R) / n;
   const sel = TX_YEARS.indexOf(state.txYear);
   const view = TX_VIEWS.find((v) => v.key === state.txView);
-  svg.querySelector("title").textContent = `${view.label}: energy ${view.sector ? "use by fuel" : "generation by source"}, reference and solar-and-wind targeted scenarios, ${state.txMode === "diff" ? "difference" : "levels"}, 2015 to 2050`;
+  svg.querySelector("title").textContent = `${view.label}: energy ${view.sector ? "use by fuel" : "generation by source"}, usual path and more wind and solar, ${state.txMode === "diff" ? "difference" : "levels"}, 2015 to 2050`;
 
   let lo = 0, hi = 0, vals;
   if (state.txMode === "levels") {
@@ -265,7 +275,7 @@ function renderB() {
     svg.appendChild(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: Math.abs(v) < 1e-9 ? "axis" : "grid", "stroke-width": Math.abs(v) < 1e-9 ? 1.5 : 1 }));
     svg.appendChild(el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11 }, (state.txMode === "diff" && v > 0 ? "+" : "") + (+v.toFixed(3)).toString()));
   }
-  svg.appendChild(el("text", { x: 4, y: 12, "font-size": 11 }, state.txMode === "diff" ? "EJ, targeted − reference" : "EJ a year"));
+  svg.appendChild(el("text", { x: 4, y: 12, "font-size": 11 }, state.txMode === "diff" ? "EJ a year, more wind and solar minus usual path" : "EJ a year (exajoules)"));
   TX_YEARS.forEach((yr, i) => {
     svg.appendChild(el("text", { x: L + (i + 0.5) * slot, y: H - B + 16, "text-anchor": "middle", "font-size": 12, class: i === sel ? "strong" : "" }, yr));
   });
@@ -281,7 +291,7 @@ function renderB() {
           if (v <= 0) continue;
           const y0 = y(acc), y1 = y(acc + v);
           const r = el("rect", { x: bx, y: y1 + 0.5, width: bw, height: Math.max(0, y0 - y1 - 1), fill: COLOR[g.key], "fill-opacity": sc === "ref" ? 0.55 : 1 });
-          r.appendChild(el("title", {}, `${yr(i)} ${sc === "ref" ? "reference" : "solar-and-wind targeted"}: ${g.label} ${v.toFixed(3)} EJ`));
+          r.appendChild(el("title", {}, `${yr(i)} ${sc === "ref" ? "usual path" : "more wind and solar"}: ${g.label} ${v.toFixed(3)} EJ`));
           svg.appendChild(r);
           acc += v;
         }
@@ -297,7 +307,7 @@ function renderB() {
         if (Math.abs(v) < 1e-9) continue;
         const a = v > 0 ? up : dn, b = a + v;
         const r = el("rect", { x: bx, y: Math.min(y(a), y(b)) + 0.5, width: bw, height: Math.max(0, Math.abs(y(a) - y(b)) - 1), fill: COLOR[g.key] });
-        r.appendChild(el("title", {}, `${yr(i)}: ${g.label} ${signed(v, 3)} EJ (targeted − reference)`));
+        r.appendChild(el("title", {}, `${yr(i)}: ${g.label} ${signed(v, 3)} EJ (more wind and solar minus usual path)`));
         svg.appendChild(r);
         if (v > 0) up = b; else dn = b;
       }
@@ -308,7 +318,7 @@ function renderB() {
 
   legend($("#b-legend"), [
     ...s.groups.map((g) => ["", COLOR[g.key], g.label]),
-    ...(state.txMode === "levels" ? [["", "var(--muted)", "left bar (paler): reference · right bar: solar-and-wind targeted"]] : [["", "var(--text)", "dot: net change"]]),
+    ...(state.txMode === "levels" ? [["", "var(--muted)", "left bar (paler): usual path · right bar: more wind and solar"]] : [["", "var(--text)", "dot: net change"]]),
   ]);
   const legendItems = $("#b-legend").lastChild.querySelector("i");
   if (state.txMode === "levels") legendItems.style.opacity = ".55"; else legendItems.style.borderRadius = "50%";
@@ -316,33 +326,24 @@ function renderB() {
   const ys = txYearSummary(state.txView, state.txYear);
   const items = [];
   if (state.txView === "power") {
-    items.push(["Wind + solar share", `${pct(ys.refWindSolarShare)} → ${pct(ys.swWindSolarShare)}`, "reference → targeted"]);
-    items.push(["Coal power", `${f2(ys.coalRef)} → ${f2(ys.coalSw)} EJ`, "reference → targeted"]);
-    items.push(["Gas power", `${f2(ys.gasRef)} → ${f2(ys.gasSw)} EJ`, "reference → targeted"]);
+    items.push(["Wind + solar share", `${pct(ys.refWindSolarShare)} → ${pct(ys.swWindSolarShare)}`, "usual path → more wind and solar"]);
+    items.push(["Coal power", `${f2(ys.coalRef)} → ${f2(ys.coalSw)} EJ`, "usual path → more wind and solar"]);
+    items.push(["Gas power", `${f2(ys.gasRef)} → ${f2(ys.gasSw)} EJ`, "usual path → more wind and solar"]);
   } else {
-    items.push(["Electricity's share", `${pct(ys.refElecShare)} → ${pct(ys.swElecShare)}`, `of ${view.label.toLowerCase()} energy, reference → targeted`]);
-    items.push(["Extra electricity", `${signed(ys.dElec)} EJ`, "targeted − reference"]);
-    items.push(["Gas / refined liquids", `${signed(ys.dGas)} / ${signed(ys.dLiquids)} EJ`, "targeted − reference"]);
+    items.push(["Electricity's share", `${pct(ys.refElecShare)} → ${pct(ys.swElecShare)}`, `of ${view.label.toLowerCase()} energy, usual path → more wind and solar`]);
+    items.push(["Extra electricity", `${signed(ys.dElec)} EJ`, "more wind and solar vs usual path"]);
+    items.push(["Gas / refined liquids", `${signed(ys.dGas)} / ${signed(ys.dLiquids)} EJ`, "more wind and solar vs usual path"]);
   }
-  items.push(["Solar and wind targets (Table 1)", ys.table1 ? `${f1(ys.table1.solarGW)} + ${f1(ys.table1.windGW)} GW` : "none (2015)", ys.table1 ? "solar + wind capacity" : "Table 1 starts in 2020"]);
+  items.push(["Solar + wind in place", ys.table1 ? `${f1(ys.table1.solarGW)} + ${f1(ys.table1.windGW)} GW` : "none (2015)", ys.table1 ? "in the more-wind-and-solar case" : "the build-out starts in 2020"]);
   readout($("#b-readout"), items);
-
-  // Correction note, computed from the data for the chosen year (2050 by default).
-  const gain = electrificationGain(state.txYear);
-  const byAbs = [...gain].sort((a, b) => b.dElec - a.dElec)[0];
-  const byPts = [...gain].sort((a, b) => b.dSharePts - a.dSharePts)[0];
-  const bld = gain.find((g) => g.key === "buildings"), ind = gain.find((g) => g.key === "industry");
-  $("#b-correction").innerHTML = `<strong>Correction note.</strong> The abstract says buildings "exhibit the strongest shift toward
-    electrification." The model outputs behind Figure 2 do not show that. In ${state.txYear}, the targeted scenario adds
-    ${signed(ind.dElec)} EJ of electricity in industry against ${signed(bld.dElec)} EJ in buildings; the largest gain is in
-    ${byAbs.label.toLowerCase()} in energy terms and in ${byPts.label.toLowerCase()} in share of the sector's energy
-    (${signed(byPts.dSharePts, 1)} points). Buildings already run mostly on electricity (${pct(bld.refShare)} in the reference case), so they
-    have the highest share, not the biggest shift. The body text also says transportation's gas use falls; in the data it is refined
-    liquids that fall.`;
 }
 
 // ---------------------------------------------------------------- (c) communities
-const markMetric = seg($("#c-metric"), DER_METRICS, (v) => { state.derMetric = v; renderC(); writeUrl(); });
+// System cost is held off the page (2026-12-06): the repository's total_cost counts the communities' payments to
+// the utility on top of the utility's own cost of that power. Restore it once Jones rules on the definition.
+const SHOWN_METRICS = DER_METRICS.filter((m) => m.key !== "cost");
+if (!SHOWN_METRICS.some((m) => m.key === state.derMetric)) state.derMetric = "share";
+const markMetric = seg($("#c-metric"), SHOWN_METRICS, (v) => { state.derMetric = v; renderC(); writeUrl(); });
 const cN = $("#c-n");
 cN.addEventListener("input", () => { state.derN = DER_N[Number(cN.value)]; renderC(); writeUrl(); });
 
@@ -351,15 +352,14 @@ function renderC() {
   const idx = DER_N.indexOf(state.derN);
   cN.value = idx; $("#c-n-out").textContent = state.derN;
   cN.setAttribute("aria-valuetext", `${state.derN} communities`);
-  const c = derChart(state.derMetric);
+  const c = derCurrent(state.derMetric);
   const svg = $("#c-chart"); clearSvg(svg);
-  svg.querySelector("title").textContent = `${c.label}: published and corrected values by number of communities generating their own power`;
+  svg.querySelector("title").textContent = `${c.label}, by number of communities making their own power`;
   const W = chartW(svg), H = 340, L = 48, R = 6, T = 24, B = 40;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const n = c.cats.length, slot = (W - L - R) / n;
-  const all = [...c.published, ...c.corrected];
   let lo = 0; // bars always start at zero
-  let hi = Math.max(...all);
+  let hi = Math.max(...c.values);
   const step = niceStep(hi - lo);
   hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
   const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
@@ -370,57 +370,49 @@ function renderC() {
     svg.appendChild(el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11 }, `${+v.toFixed(2)}${c.unit === "%" ? "%" : ""}`));
   }
   svg.appendChild(el("text", { x: 4, y: 12, "font-size": 11 }, c.unit === "%" ? "% of all electricity" : c.unit === "$M" ? "$ million a year" : "cents per kWh"));
-  const bw = Math.min(34, slot * 0.36);
+  const bw = Math.min(44, slot * 0.6);
   const fmt = (v) => (c.unit === "%" ? `${f1(v)}%` : c.unit === "$M" ? `$${v.toFixed(2)}M` : `${f1(v)}¢`);
   c.cats.forEach((cat, i) => {
-    const cx = L + (i + 0.5) * slot;
-    svg.appendChild(el("text", { x: cx, y: H - B + 16, "text-anchor": "middle", "font-size": 12, class: i === selSlot ? "strong" : "" }, cat === "none" ? "none" : cat));
-    [["published", c.published[i]], ["corrected", c.corrected[i]]].forEach(([kind, v], j) => {
-      const bx = cx + (j === 0 ? -bw - 2 : 2);
-      const r = el("rect", { x: bx, y: y(v), width: bw, height: Math.max(0, y(lo) - y(v)), rx: 2,
-        fill: kind === "published" ? "url(#hatch)" : "var(--accent)", stroke: kind === "published" ? "var(--muted)" : "none", "stroke-width": 1 });
-      r.appendChild(el("title", {}, `${cat === "none" ? "No community generating" : `${cat} communities`}, ${kind}: ${fmt(v)}`));
-      svg.appendChild(r);
-      if (i === selSlot) svg.appendChild(el("text", { x: bx + bw / 2, y: y(v) - 5, "text-anchor": "middle", "font-size": 11, class: "strong" }, fmt(v)));
-    });
+    const cx = L + (i + 0.5) * slot, v = c.values[i];
+    svg.appendChild(el("text", { x: cx, y: H - B + 16, "text-anchor": "middle", "font-size": 12, class: i === selSlot ? "strong" : "" }, cat));
+    const r = el("rect", { x: cx - bw / 2, y: y(v), width: bw, height: Math.max(0, y(lo) - y(v)), rx: 2,
+      fill: cat === "none" ? "var(--muted)" : "var(--accent)", "fill-opacity": cat === "none" ? 0.45 : 1 });
+    r.appendChild(el("title", {}, `${cat === "none" ? "No community making its own power" : `${cat} communities`}: ${fmt(v)}`));
+    svg.appendChild(r);
+    if (i === selSlot) svg.appendChild(el("text", { x: cx, y: y(v) - 5, "text-anchor": "middle", "font-size": 11, class: "strong" }, fmt(v)));
   });
-  const defs = el("defs");
-  const pat = el("pattern", { id: "hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
-  pat.appendChild(el("rect", { width: 6, height: 6, fill: "var(--bg)" }));
-  pat.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--muted)", "stroke-width": 2.2 }));
-  defs.appendChild(pat); svg.appendChild(defs);
   if (c.base != null) {
     svg.appendChild(el("line", { x1: L, x2: W - R, y1: y(c.base), y2: y(c.base), class: "base" }));
-    svg.appendChild(el("text", { x: W - R, y: y(c.base) - 6, "text-anchor": "end", "font-size": 11 }, `no community generating: $${c.base.toFixed(3)}M (corrected)`));
+    svg.appendChild(el("text", { x: W - R, y: y(c.base) - 6, "text-anchor": "end", "font-size": 11 }, `no community generating: $${c.base.toFixed(2)}M`));
   }
-  svg.appendChild(el("text", { x: L + (W - L - R) / 2, y: H - 6, "text-anchor": "middle", "font-size": 11 }, "communities generating their own power"));
-  legend($("#c-legend"), [["pub", null, "Published (2020)"], ["fix", null, "Corrected (2026 erratum)"], ...(c.base != null ? [["base", null, "Corrected cost with no community generating"]] : [])]);
+  svg.appendChild(el("text", { x: L + (W - L - R) / 2, y: H - 6, "text-anchor": "middle", "font-size": 11 }, "communities making their own power"));
+  legend($("#c-legend"), c.base != null ? [["base", null, "Cost with no community making its own power"]] : []);
 
-  const p = derPoint(idx);
+  const p = derNow(idx);
   readout($("#c-readout"), [
-    ["Community share", `${f1(p.shareCorrected)}%`, `published ${f1(p.sharePublished)}%`],
-    ["Total system cost", `$${p.costCorrected.toFixed(2)}M`, `${signed(p.costChange)}M vs no community; published $${p.costPublished.toFixed(2)}M`],
-    ["Utility price", `${f1(p.utilPriceCorrected * 100)}¢/kWh`, `published ${f1(p.utilPricePublished * 100)}¢`],
-    ["Adopting community pays", `${f1(p.commPriceCorrected * 100)}¢/kWh`, `published ${f1(p.commPricePublished * 100)}¢`],
-    ["Bought from utility as backup", `${Math.round(p.backupCorrected)}%`, `of its own use; published ${Math.round(p.backupPublished)}%`],
-    ["Each community builds", p.buildCorrected, `published: ${p.buildPublished}`],
+    ["Community share", `${f1(p.share)}%`, "of all the system's electricity"],
+    ["Utility's price", `${f1(p.utilPrice * 100)}¢/kWh`, "to its other customers"],
+    ["A generating community pays", `${f1(p.commPrice * 100)}¢/kWh`, "less than the utility's price"],
+    ["Bought from the utility as backup", `${Math.round(p.backup)}%`, "of the community's own use"],
+    ["Each community builds", p.build, "of its own generation"],
   ]);
   const foot = {
-    share: "Share of the whole system's 120 GWh a year made by communities' own generation (each community uses 3.0 GWh). Published: paper Figure 2. Corrected: erratum, Erratum 2 (fixed operating costs were subtracted instead of added).",
-    cost: `Published: paper Figure 1 labels, which counted transmission and distribution twice; the "none" bar is Figure 1's base bar. Corrected: erratum, Erratum 1 table, against the true no-community base of $9.649M. Fixing the second error as well raises costs further, from $10.75M with no community generating to $${derPoint(5).costBothCorrected.toFixed(2)}M at 40 (repository run).`,
-    price: "Published: paper Figure 1 (the repository reproduces these exactly). Corrected: both errors fixed, from the repository's committed corrected run. Corrected, the price rises steadily as the utility sells less; the published dip at 30 and jump at 40 come from the coding errors.",
+    share: "Share of the whole system's 120 GWh a year made by the communities' own generation (each community uses 3.0 GWh a year).",
+    price: "What the utility charges the customers it still serves. It rises steadily as the utility sells less and spreads its fixed costs over fewer customers.",
   }[state.derMetric];
   $("#c-foot").textContent = foot;
 }
 
 // ---------------------------------------------------------------- (d) data centers
+// Plain words for the mix names and technology labels (data.js keeps the paper's wording).
+const plain = (t) => t.replace(/solar PPA/g, "solar contract").replace(/Solar PPA/g, "Solar contract");
 const markDc = seg($("#d-sc"), DC.map((d) => ({ key: d.id, label: d.id })), (v) => { state.dc = v; renderD(); writeUrl(); });
 const dTip = $("#d-tip");
 
 function renderD() {
   markDc(state.dc);
   const s = dcScenario(state.dc);
-  $("#d-name").textContent = `${s.id}: ${s.name}`;
+  $("#d-name").textContent = `${s.id}: ${plain(s.name)}`;
   const svg = $("#d-chart"); clearSvg(svg);
   const W = chartW(svg), H = 360, L = 50, R = 12, T = 18, B = 44;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -435,14 +427,14 @@ function renderD() {
     svg.appendChild(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }));
     svg.appendChild(el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11 }, `${v}%`));
   }
-  svg.appendChild(el("text", { x: L + (W - L - R) / 2, y: H - 8, "text-anchor": "middle", "font-size": 11 }, "Blended cost of electricity, $/MWh (2026 basis) → more expensive"));
-  svg.appendChild(el("text", { x: 12, y: T + (H - T - B) / 2, "text-anchor": "middle", "font-size": 11, transform: `rotate(-90 12 ${T + (H - T - B) / 2})` }, "Outage protection (ALOLP)"));
+  svg.appendChild(el("text", { x: L + (W - L - R) / 2, y: H - 8, "text-anchor": "middle", "font-size": 11 }, "Average cost of the site's power, $/MWh (2026 basis) → more expensive"));
+  svg.appendChild(el("text", { x: 12, y: T + (H - T - B) / 2, "text-anchor": "middle", "font-size": 11, transform: `rotate(-90 12 ${T + (H - T - B) / 2})` }, "Protection from grid outages"));
   svg.appendChild(el("line", { x1: x(DC_GRID_BASELINE), x2: x(DC_GRID_BASELINE), y1: T, y2: H - B, class: "base" }));
   svg.appendChild(el("text", { x: x(DC_GRID_BASELINE) + 5, y: H - B - 8, "font-size": 11, class: "strong halo" }, `Grid only: $${DC_GRID_BASELINE.toFixed(2)}`));
 
   for (const d of DC) {
     const g = el("g", { class: `pt${d.id === state.dc ? " on" : ""}`, tabindex: 0, role: "button",
-      "aria-label": `${d.id}, ${d.name}: $${d.lcoe.toFixed(2)} per MWh, ${d.alolpText} outage protection`, "data-id": d.id });
+      "aria-label": `${d.id}, ${plain(d.name)}: $${d.lcoe.toFixed(2)} per MWh, ${d.alolpText} outage protection`, "data-id": d.id });
     g.appendChild(el("circle", { cx: x(d.lcoe), cy: y(d.alolp), r: 16, fill: "transparent" }));
     g.appendChild(el("circle", { class: "ring", cx: x(d.lcoe), cy: y(d.alolp), r: d.id === state.dc ? 10 : 8, fill: COLOR[d.fuel], stroke: "var(--bg)", "stroke-width": 2 }));
     const left = d.lcoe > 90;
@@ -451,7 +443,7 @@ function renderD() {
     g.addEventListener("click", () => { state.dc = d.id; renderD(); writeUrl(); });
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); state.dc = d.id; renderD(); writeUrl(); svg.querySelector(`[data-id="${d.id}"]`)?.focus(); } });
     g.addEventListener("pointerenter", (e) => {
-      dTip.textContent = `${d.id} ${d.name}: $${d.lcoe.toFixed(2)}/MWh · ${d.alolpText} · fuel: ${d.fuelLabel.toLowerCase()}`;
+      dTip.textContent = `${d.id} ${plain(d.name)}: $${d.lcoe.toFixed(2)}/MWh · ${d.alolpText} · fuel: ${d.fuelLabel.toLowerCase()}`;
       const box = svg.parentElement.getBoundingClientRect();
       dTip.style.display = "block";
       dTip.style.left = `${Math.min(e.clientX - box.left + 12, box.width - 240)}px`;
@@ -469,14 +461,14 @@ function renderD() {
   const CH = CT + rows.length * RH + 34;
   cap.setAttribute("viewBox", `0 0 ${CW} ${CH}`);
   const cx = (v) => CL + v / 300 * (CW - CL - CR);
-  cap.appendChild(el("text", { x: 0, y: 14, "font-size": 12, class: "strong" }, `${s.id} installed capacity (Table 11), MW`));
+  cap.appendChild(el("text", { x: 0, y: 14, "font-size": 12, class: "strong" }, `What ${s.id} builds, MW`));
   rows.forEach((k, i) => {
     const yy = CT + i * RH;
     const firm = !["solar", "grid"].includes(k.key);
-    cap.appendChild(el("text", { x: CL - 8, y: yy + 14, "text-anchor": "end", "font-size": 12 }, k.label));
+    cap.appendChild(el("text", { x: CL - 8, y: yy + 14, "text-anchor": "end", "font-size": 12 }, plain(k.label)));
     const r = el("rect", { x: CL, y: yy + 3, width: cx(s.cap[k.key]) - CL, height: RH - 7, rx: 3,
       fill: firm ? "var(--text)" : "var(--muted)", "fill-opacity": firm ? 0.8 : 0.35 });
-    r.appendChild(el("title", {}, `${k.label}: ${s.cap[k.key]} MW${k.key === "bess" ? ` (${s.bessText})` : ""}`));
+    r.appendChild(el("title", {}, `${plain(k.label)}: ${s.cap[k.key]} MW${k.key === "bess" ? ` (${s.bessText})` : ""}`));
     cap.appendChild(r);
     cap.appendChild(el("text", { x: cx(s.cap[k.key]) + 6, y: yy + 14, "font-size": 12 }, `${s.cap[k.key]}${k.key === "bess" ? " MW battery" : ""}`));
   });
@@ -486,15 +478,13 @@ function renderD() {
   cap.appendChild(el("text", { x: 0, y: yb + 30, "font-size": 11 }, "Dark bars keep running in a grid outage; solar contracts and the grid do not."));
 
   readout($("#d-readout"), [
-    ["Blended cost", `$${s.lcoe.toFixed(2)}/MWh`, `${signed(s.vsGrid)} vs grid only`],
-    ["Outage protection", s.alolpText, s.shortfall ? "Table 15: cannot carry the full load indefinitely"
-      : s.maxBtm < DC_LOAD_MW ? "not marked short in Table 15" : "can carry the full load"],
-    ["Max on-site output", `${s.maxBtm} MW`, `of the ${DC_LOAD_MW} MW load`],
-    ["Critical fuel", s.fuelLabel, `islanding: ${s.islanding.toLowerCase()}`],
-    ["Price volatility risk", s.volatility, "grid only: extremely high"],
+    ["Average cost of power", `$${s.lcoe.toFixed(2)}/MWh`, `${s.vsGrid >= 0 ? "+" : "−"}$${Math.abs(s.vsGrid).toFixed(2)} vs grid only`],
+    ["Outage protection", s.alolpText, s.shortfall ? "cannot carry the full load indefinitely"
+      : s.maxBtm < DC_LOAD_MW ? "cannot carry the full load on its own" : "can carry the full load"],
+    ["Most it can make on site", `${s.maxBtm} MW`, `of the ${DC_LOAD_MW} MW load`],
+    ["Fuel it depends on", s.fuelLabel, `switching off the grid in an outage: ${s.islanding.toLowerCase()}`],
+    ["Exposure to price swings", s.volatility, "grid only: extremely high"],
   ]);
-  const [a, b] = dcGasRange();
-  $("#d-gasrange").textContent = `${f1(a)}% to ${f1(b)}%`;
 }
 
 // ---------------------------------------------------------------- boot

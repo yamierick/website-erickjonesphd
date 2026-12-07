@@ -179,6 +179,43 @@ export function derChart(metric) {
   throw new Error(`bad metric ${metric}`);
 }
 
+/**
+ * Current values only, for the page (Jones, 2026-12-06: the demo shows the latest version; history lives in
+ * the repository). Every measure comes from one run, the repository's current model with both errors fixed:
+ * share (Erratum 2 table), cost and price (results/decomposition-corrected.csv, final iteration).
+ */
+export function derCurrent(metric) {
+  const c = (a) => a.map((v) => v * 100);
+  if (metric === "share") {
+    return { unit: "%", cats: DER_N.map(String), values: DER.shareCorrected, base: null,
+      label: "Share of all the system's electricity made by communities' own generation" };
+  }
+  if (metric === "cost") {
+    return { unit: "$M", cats: ["none", ...DER_N.map(String)], values: [DER.costBothCorrectedBase, ...DER.costBothCorrected],
+      base: DER.costBothCorrectedBase, label: "Total cost of serving everyone, $ million a year" };
+  }
+  if (metric === "price") {
+    return { unit: "¢", cats: ["none", ...DER_N.map(String)],
+      values: c([DER.utilPriceCorrectedBase, ...DER.utilPriceCorrected]),
+      base: null, label: "Utility's price to its other customers, cents per kWh" };
+  }
+  throw new Error(`bad metric ${metric}`);
+}
+
+/** Current values for one community count (index into DER_N). */
+export function derNow(i) {
+  return {
+    n: DER_N[i],
+    share: DER.shareCorrected[i],
+    cost: DER.costBothCorrected[i],
+    costChange: DER.costBothCorrected[i] - DER.costBothCorrectedBase,
+    utilPrice: DER.utilPriceCorrected[i],
+    commPrice: DER.commPriceCorrected[i],
+    backup: DER.backupCorrected[i],
+    build: DER.buildCorrected[i],
+  };
+}
+
 /** Everything the readout needs for one community count (index into DER_N). */
 export function derPoint(i) {
   const n = DER_N[i];
