@@ -18,7 +18,7 @@ export const groupOf = (tech) => GROUP_OF[tech] || "other";
 export const ZONES = {
   COAST: "Coast", EAST: "East", FWEST: "Far West", NCENT: "North Central", NORTH: "North", SCENT: "South Central",
   SOUTH: "South", WEST: "West", PANHANDLE: "Panhandle (ERCOT-connected)", SE_TEXAS: "Southeast Texas", TX: "Unassigned zone",
-  OUT_OF_STATE: "Outside Texas (one Oklahoma plant)",
+  OUT_OF_STATE: "Outside Texas (Kiamichi gas plant, Oklahoma)",
 };
 export const CASES = [
   { key: "early", label: "Shorter lives" },
