@@ -118,10 +118,60 @@ export function topCounties(tracts, k = 5) {
   return counties(tracts).sort((a, b) => b.above6 - a.above6).slice(0, k);
 }
 
+/** Block-group housing measures (ACS 2020–2024 5-year, 10 Dallas–Fort Worth core counties), plus apartment complexes
+ *  from the Tarrant, Dallas and Johnson appraisal districts. Block groups carry no energy burden of their own (DOE LEAD is by tract). */
+const SHARE5 = ["under 20%", "20–40%", "40–60%", "60–80%", "80% or more"];
+export const BG_METRICS = {
+  rs: { label: "Households that rent", short: "Renters", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
+  a5: { label: "Homes in buildings with 5 or more units", short: "Homes in 5+ unit buildings", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
+  b8: { label: "Homes built before 1980", short: "Built before 1980", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
+  eh: { label: "Homes heated with electricity", short: "Electric heat", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
+  pv: { label: "People below 200% of the poverty line", short: "Below 200% of poverty", kind: "share", breaks: [0.1, 0.2, 0.3, 0.4],
+    legend: ["under 10%", "10–20%", "20–30%", "30–40%", "40% or more"] },
+  mi: { label: "Median household income", short: "Median income", kind: "usd", breaks: [50000, 75000, 100000, 150000],
+    legend: ["under $50,000", "$50,000–74,999", "$75,000–99,999", "$100,000–149,999", "$150,000 or more"] },
+  ap: { label: "Apartment complexes (Tarrant, Dallas and Johnson appraisal districts)", short: "Apartment complexes", kind: "count", breaks: [1, 2, 4, 7],
+    legend: ["none", "1", "2–3", "4–6", "7 or more"] },
+};
+export const BG_KEYS = Object.keys(BG_METRICS);
+
+/** A block group's value for a measure. status: "ok", "caution" (show with a marker), "withheld" (too uncertain at this
+ *  scale; never shown as zero), "nodata", or "notcovered" (apartments outside Tarrant, Dallas and Johnson counties: not covered yet, not zero). */
+export function bgValue(b, k) {
+  if (k === "ap") {
+    if (!b.ap) return { v: null, moe: null, status: "notcovered" };
+    return { v: b.ap[0], moe: null, status: b.ap[0] == null ? "nodata" : "ok" };
+  }
+  const [v, moe, r] = b[k];
+  if (r === 0) return { v: null, moe: null, status: "withheld" };
+  if (v == null) return { v: null, moe: null, status: "nodata" };
+  return { v, moe, status: r === 1 ? "caution" : "ok" };
+}
+
+/** Colour class (0–4) of a block group for a measure, or -1 when there is no value to colour. */
+export function bgClass(k, b) {
+  const { v } = bgValue(b, k);
+  if (v == null) return -1;
+  const br = BG_METRICS[k].breaks;
+  let i = 0;
+  while (i < br.length && v >= br[i]) i++;
+  return i;
+}
+
+/** A measure's value with its 90% margin: "15.5% ± 12.8 points", "$127,920 ± $30,760", "3". */
+export function bgFmt(k, v, moe) {
+  if (v == null) return "no data";
+  const kind = BG_METRICS[k].kind;
+  if (kind === "share") return pct(v) + (moe != null ? ` ± ${(100 * moe).toFixed(1)} points` : "");
+  if (kind === "usd") return usd(v) + (moe != null ? ` ± ${usd(moe)}` : "");
+  return num(v);
+}
+
 // ---- URL state: ?view=texas|nctcog&show=burden|above6|weatherize|heatpump&county=Name&tract=GEOID&lihtc=1
 //      &nb=1 (neighborhood areas) &prop=<tax-credit property id> &area=<neighborhood area id> &place=<search label>
+//      &bg=1 (block groups) &bgm=<block-group measure> &bgid=<block group GEOID>
 // prop, area and place are checked against their layers after those load.
-export const DEFAULTS = { view: "texas", show: "burden", county: "", tract: "", lihtc: false, nb: false, prop: "", area: "", place: "" };
+export const DEFAULTS = { view: "texas", show: "burden", county: "", tract: "", lihtc: false, nb: false, prop: "", area: "", place: "", bg: false, bgm: "rs", bgid: "" };
 
 export function parseState(search, countyNames = null, tractIds = null) {
   const p = new URLSearchParams(search);
@@ -140,6 +190,10 @@ export function parseState(search, countyNames = null, tractIds = null) {
   if (/^[a-z_]+:\d+$/.test(ar)) { s.area = ar; s.nb = true; }
   const pl = p.get("place") || "";
   if (pl && pl.length <= 80) s.place = pl;
+  s.bg = p.get("bg") === "1";
+  if (BG_KEYS.includes(p.get("bgm"))) s.bgm = p.get("bgm");
+  const bi = p.get("bgid") || "";
+  if (/^48\d{10}$/.test(bi)) { s.bgid = bi; s.bg = true; }
   return s;
 }
 
@@ -154,6 +208,9 @@ export function serializeState(s) {
   if (s.prop) p.set("prop", s.prop);
   if (s.area) p.set("area", s.area);
   if (s.place) p.set("place", s.place);
+  if (s.bg) p.set("bg", "1");
+  if (s.bgm !== DEFAULTS.bgm) p.set("bgm", s.bgm);
+  if (s.bgid) p.set("bgid", s.bgid);
   const q = p.toString();
   return q ? "?" + q : "";
 }
