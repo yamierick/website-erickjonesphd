@@ -42,6 +42,11 @@
   .map .nb { fill: transparent; stroke: var(--accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
   .map .nb:hover { fill: var(--accent); fill-opacity: .12; }
   .map .nb.on { stroke: var(--text); stroke-width: 3; fill: var(--accent); fill-opacity: .15; }
+  .map .bg { stroke: var(--bg); stroke-width: .4; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .map .cau { fill: url(#dots); stroke: none; pointer-events: none; }
+  .legend .sw.hatchsw { background: repeating-linear-gradient(45deg, var(--nodata) 0 2px, transparent 2px 5px); border: 1px solid var(--nodata); }
+  .legend .sw.dotsw { background: radial-gradient(circle, var(--text) 1px, transparent 1.4px) 0 0 / 4px 4px; border: 1px solid var(--rule); }
+  .legend.bgl { margin-top: .2rem; }
   .search { display: flex; gap: .4rem; align-items: center; }
   .search input { flex: 1; min-width: 0; font: .85rem system-ui, sans-serif; padding: .3rem; background: var(--bg); color: var(--text);
     border: 1px solid var(--rule); border-radius: 4px; margin-top: .25rem; }
@@ -120,6 +125,22 @@
           <label class="check"><input type="checkbox" id="nbcheck"> Show neighborhood association areas (Dallas, Fort Worth, Arlington)</label>
           <p class="hint">With neighborhoods shown, a click inside one picks the neighborhood rather than the tract.</p>
         </fieldset>
+        <fieldset>
+          <legend>Block groups (Dallas–Fort Worth)</legend>
+          <label class="check"><input type="checkbox" id="bgcheck"> Show block groups in the 10 core Dallas–Fort Worth counties</label>
+          <label for="bgm">Colour block groups by
+            <select id="bgm" disabled>
+              <option value="rs">Households that rent</option>
+              <option value="a5">Homes in buildings with 5+ units</option>
+              <option value="b8">Homes built before 1980</option>
+              <option value="eh">Homes heated with electricity</option>
+              <option value="pv">Below 200% of the poverty line</option>
+              <option value="mi">Median household income</option>
+              <option value="ap">Apartment complexes (Tarrant County)</option>
+            </select>
+          </label>
+          <p class="hint">Housing figures only: a block group's energy burden is its census tract's.</p>
+        </fieldset>
         <div class="actions">
           <button type="button" class="reset js-reset">Reset</button>
           <button type="button" class="reset js-share">Copy link</button>
@@ -128,9 +149,14 @@
       <div class="output" id="map-wrap">
         <p id="loading">Loading the map (about 1 MB)…</p>
         <svg class="map" id="map" role="img" aria-labelledby="map-title"><title id="map-title">Map of Texas census tracts</title>
-          <g id="tracts"></g><g id="sel-layer"></g><g id="areas-layer" transform="scale(0.1)" style="display:none"></g><g id="props-layer" style="display:none"></g></svg>
+          <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45) scale(10)"><rect width="6" height="6" fill="var(--bg)"/><rect width="2.4" height="6" fill="var(--nodata)"/></pattern>
+          <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="scale(10)"><circle cx="2.5" cy="2.5" r="1.1" fill="var(--text)" fill-opacity=".6"/></pattern></defs>
+          <g id="tracts"></g><g id="bg-layer" transform="scale(0.1)" style="display:none"><g id="bg-caution"></g></g><g id="sel-layer"></g><g id="areas-layer" transform="scale(0.1)" style="display:none"></g><g id="props-layer" style="display:none"></g></svg>
         <div class="legend" id="legend"></div>
-        <p class="credit" id="nb-credit" hidden>Neighborhood boundaries: City of Fort Worth (CC BY 4.0), City of Dallas, City of Arlington.</p>
+        <div class="legend bgl" id="bg-legend" hidden></div>
+        <p class="credit" id="nb-credit" hidden>Neighborhood boundaries: City of Fort Worth, Neighborhood Organizations (CC BY 4.0); City of Dallas, Neighborhood and Homeowner Associations; City of Arlington, Neighborhoods.</p>
+        <p class="credit" id="bg-credit" hidden>Block groups: U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates.</p>
+        <p class="credit" id="bg-credit-ap" hidden>Apartment complexes: Tarrant Appraisal District, 2026 appraisal roll and parcels (retrieved 2026-09-26).</p>
         <p class="credit" id="layer-error" hidden>That layer did not load. Reload the page to try again.</p>
         <p class="area-line" id="area-line"></p>
         <p class="boxhead" id="area-name">Texas</p>
@@ -149,6 +175,11 @@
           <p class="boxhead"><span id="nb-name"></span> <button type="button" class="reset" id="clear-nb">Clear</button></p>
           <dl class="readout" id="nb" aria-live="polite"></dl>
           <p class="geoid" id="nb-note"></p>
+        </div>
+        <div id="bg-box" hidden>
+          <p class="boxhead"><span id="bg-name"></span> <button type="button" class="reset" id="clear-bg">Clear</button></p>
+          <dl class="readout" id="bg" aria-live="polite"></dl>
+          <p class="geoid" id="bg-note"></p>
         </div>
       </div>
     </div>
@@ -169,10 +200,12 @@
   census tract how much of their income low-income households spend on electricity and gas, how many spend more than 6%, and
   what weatherizing or a heat pump would save them each year. Search for a city or ZIP code, click a tract for its numbers, or use
   the list of tracts to start with. Show tax-credit apartment properties, or neighborhood association areas in Dallas, Fort Worth
-  and Arlington, and click one for its numbers. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
+  and Arlington, and click one for its numbers. In the 10 core Dallas–Fort Worth counties, show block groups coloured by a housing
+  measure (renters, apartments, older homes, electric heat, poverty, income, or Tarrant County apartment complexes) and click one
+  for its housing figures and its tract's energy burden. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
   <p class="takeaway">About 4.2 million Texas households are low-income. On average they spend 6.3% of their income on home
   energy, against about 2% for all Texas households, and about 2 million of them spend more than 6%. Weatherizing one of their homes would save about $270 a year.</p>
-  <p class="asof">Data as of 7 December 2026. Energy burden: DOE LEAD 2022 update (ACS 2018–2022); tax-credit properties: HUD LIHTC database, 2024 release (Texas properties placed in service through 2023); transportation: HUD/DOT Location Affordability Index v3 (2012–2016 data); savings: NREL ResStock 2025 Release 1; boundaries: 2020 Census.</p>
+  <p class="asof">Data as of 7 December 2026. Energy burden: DOE LEAD 2022 update (ACS 2018–2022); tax-credit properties: HUD LIHTC database, 2024 release (Texas properties placed in service through 2023); transportation: HUD/DOT Location Affordability Index v3 (2012–2016 data); savings: NREL ResStock 2025 Release 1; boundaries: 2020 Census. Block groups (8 December 2026): ACS 2020–2024 5-year estimates; Tarrant County apartment complexes: Tarrant Appraisal District 2026 appraisal roll (retrieved 26 September 2026).</p>
 
   <h2>Read these numbers with care</h2>
   <ul class="caveats">
@@ -185,6 +218,12 @@
     carried to 2020 tracts by where homes are. They describe typical households, not the people who live in each tract, and run about
     four times the size of home energy costs.</li>
     <li>Neighborhood figures split each tract's numbers by where homes are (2020 census blocks). Where nearly all of an area's homes sit in one tract, the figures are that tract's. Association areas can overlap.</li>
+    <li>Block groups show housing characteristics; energy burden is estimated by tract (DOE LEAD) and shown as the tract's.</li>
+    <li>Block-group figures are survey estimates with wide margins. Each card shows the 90% margin. Where the margin is wide the value is marked
+    "use with caution"; where it is too wide (more than 20 percentage points for a share, or a coefficient of variation above 30% for income)
+    it is not shown and reads "too uncertain at this scale", which does not mean zero.</li>
+    <li>Apartment complexes come from the Tarrant Appraisal District roll and are counted by block group; the roll has no unit counts, so
+    "homes in buildings with 5+ units" (ACS) stands in for apartment homes. Other counties are not covered yet, which does not mean they have none.</li>
   </ul>
 
   <h2 id="sources">Sources</h2>
@@ -195,8 +234,10 @@
     <li>U.S. Census Bureau, census tract boundaries (simplified for the web) and 2020 census block housing counts; place and ZIP code (ZCTA) boundaries for search.</li>
     <li>HUD/DOT Location Affordability Index v3: modelled transportation costs, by census tract.</li>
     <li>Neighborhood boundaries: City of Fort Worth, Neighborhood Organizations (CC BY 4.0); City of Dallas, Neighborhood and Homeowner Associations; City of Arlington, Neighborhoods.</li>
+    <li>U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates: housing characteristics by block group, 10 Dallas–Fort Worth core counties (Collin, Dallas, Denton, Ellis, Johnson, Kaufman, Parker, Rockwall, Tarrant, Wise).</li>
+    <li>Tarrant Appraisal District, 2026 appraisal roll and parcels (retrieved 2026-09-26): apartment complexes and duplex-to-fourplex properties, summed by block group.</li>
     <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a
-    href="https://github.com/sear-labs/tx-energy-burden-screen">Code (MIT licence)</a>, commit ca90f64.</li>
+    href="https://github.com/sear-labs/tx-energy-burden-screen">Code (MIT licence)</a>, commit 1f059de.</li>
   </ol>
 </article>
 </main>
