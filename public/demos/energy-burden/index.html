@@ -83,16 +83,8 @@
   <p class="tool-tag">SEAR Lab tool</p>
   <h1>Neighborhood and apartment screen: where home energy bills weigh most</h1>
   <p class="subhead">Which Texas neighborhoods spend the biggest share of their income on home energy, and what would fixing their homes save?</p>
-  <p class="asof">Data as of 7 December 2026. Energy burden: DOE LEAD 2022 update (ACS 2018–2022); tax-credit properties: HUD LIHTC database, 2024 release (Texas properties placed in service through 2023); transportation: HUD/DOT Location Affordability Index v3 (2012–2016 data); savings: NREL ResStock 2025 Release 1; boundaries: 2020 Census.</p>
-  <p class="note-published"><strong>What you can do here:</strong> pick a county, or all of Texas or North Texas, and see for each
-  census tract how much of their income low-income households spend on electricity and gas, how many spend more than 6%, and
-  what weatherizing or a heat pump would save them each year. Search for a city or ZIP code, click a tract for its numbers, or use
-  the list of tracts to start with. Show tax-credit apartment properties, or neighborhood association areas in Dallas, Fort Worth
-  and Arlington, and click one for its numbers. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
 
   <section class="panel" id="screen">
-    <p class="takeaway">About 4.2 million Texas households are low-income. On average they spend 6.3% of their income on home
-    energy, against about 2% for all Texas households, and about 2 million of them spend more than 6%. Weatherizing one of their homes would save about $270 a year.</p>
     <div class="model map-first">
       <div class="controls">
         <fieldset>
@@ -124,9 +116,6 @@
             <button type="button" data-v="transportSP">Single parent at 50% AMI</button>
             <button type="button" data-v="homePlus">Home + transportation</button>
           </div>
-          <p class="hint">These are modelled households, the same in every tract, so differences show the effect of place, not of who
-          lives there. "Home + transportation" adds the home energy burden of low-income households (2022) to the transportation share
-          for a modelled family at 80% of area median income: two different households and years.</p>
           <label class="check"><input type="checkbox" id="lihtc"> Show tax-credit apartment properties</label>
           <label class="check"><input type="checkbox" id="nbcheck"> Show neighborhood association areas (Dallas, Fort Worth, Arlington)</label>
           <p class="hint">With neighborhoods shown, a click inside one picks the neighborhood rather than the tract.</p>
@@ -163,6 +152,9 @@
         </div>
       </div>
     </div>
+    <p class="hint">These are modelled households, the same in every tract, so differences show the effect of place, not of who
+    lives there. "Home + transportation" adds the home energy burden of low-income households (2022) to the transportation share
+    for a modelled family at 80% of area median income: two different households and years.</p>
   </section>
 
   <section class="panel" id="start">
@@ -171,6 +163,16 @@
     Click a tract to find it on the map.</p>
     <div class="table-wrap"><table class="list" id="list"></table></div>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>What you can do here:</strong> pick a county, or all of Texas or North Texas, and see for each
+  census tract how much of their income low-income households spend on electricity and gas, how many spend more than 6%, and
+  what weatherizing or a heat pump would save them each year. Search for a city or ZIP code, click a tract for its numbers, or use
+  the list of tracts to start with. Show tax-credit apartment properties, or neighborhood association areas in Dallas, Fort Worth
+  and Arlington, and click one for its numbers. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
+  <p class="takeaway">About 4.2 million Texas households are low-income. On average they spend 6.3% of their income on home
+  energy, against about 2% for all Texas households, and about 2 million of them spend more than 6%. Weatherizing one of their homes would save about $270 a year.</p>
+  <p class="asof">Data as of 7 December 2026. Energy burden: DOE LEAD 2022 update (ACS 2018–2022); tax-credit properties: HUD LIHTC database, 2024 release (Texas properties placed in service through 2023); transportation: HUD/DOT Location Affordability Index v3 (2012–2016 data); savings: NREL ResStock 2025 Release 1; boundaries: 2020 Census.</p>
 
   <h2>Read these numbers with care</h2>
   <ul class="caveats">

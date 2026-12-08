@@ -56,21 +56,8 @@
   <p class="tool-tag">SEAR Lab tool</p>
   <h1>Savings check: did the upgrades really cut energy use?</h1>
   <p class="subhead">A hot year or a rate change moves everyone's bills. Homes that got no upgrade show how much.</p>
-  <p class="asof">Method as of 7 Dec 2026, sear-labs/bldg-energy-savings-verify v0.4.0, with fit checks in the style of ASHRAE Guideline 14. The pilot is simulated: no measured data.</p>
-  <p class="note-published"><strong>What you can do here:</strong> run a made-up energy-upgrade pilot where you set the true
-  saving, then see what two ways of measuring it report. Add a change that hits every home at once, such as a hot summer,
-  and watch one method get fooled. Every home here is simulated; no real home's data is used.</p>
 
   <section class="panel" id="check">
-    <p class="takeaway">In this made-up pilot the upgrades cut energy use by 10%, but partway through the year every home's use rises 6%.
-    Comparing each upgraded home with its own past reads a saving of only about 5%. Comparing the upgraded homes with homes left
-    alone recovers about 10%.</p>
-    <p class="try" id="try"><span>Try this:</span>
-      <button type="button" data-q="">A hot year (+6%)</button>
-      <button type="button" data-q="?shift=0">Nothing else changes</button>
-      <button type="button" data-q="?shift=-6">A mild year (−6%)</button>
-      <button type="button" data-q="?homes=5">Only 5 homes each</button>
-    </p>
     <div class="model out-first">
       <div class="controls">
         <fieldset>
@@ -96,16 +83,31 @@
         </div>
       </div>
       <div class="output">
+        <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title">Measured savings by method</title></svg>
+        <p class="small-note">Dots are single homes; bars are 95% ranges for the group result.</p>
         <dl class="readout" id="readout" aria-live="polite"></dl>
         <p class="line" id="line"></p>
         <p class="flag" id="flag" hidden><strong>Check flagged:</strong> homes without an upgrade changed on their own, a sign of an
         event that hit everyone. Report the comparison-home result.</p>
-        <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title">Measured savings by method</title></svg>
-        <p class="small-note">Dots are single homes; bars are 95% ranges for the group result.</p>
         <p class="small-note" id="fsu-note"></p>
       </div>
     </div>
+    <p class="try" id="try"><span>Try this:</span>
+      <button type="button" data-q="">A hot year (+6%)</button>
+      <button type="button" data-q="?shift=0">Nothing else changes</button>
+      <button type="button" data-q="?shift=-6">A mild year (−6%)</button>
+      <button type="button" data-q="?homes=5">Only 5 homes each</button>
+    </p>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>What you can do here:</strong> run a made-up energy-upgrade pilot where you set the true
+  saving, then see what two ways of measuring it report. Add a change that hits every home at once, such as a hot summer,
+  and watch one method get fooled. Every home here is simulated; no real home's data is used.</p>
+  <p class="takeaway">In this made-up pilot the upgrades cut energy use by 10%, but partway through the year every home's use rises 6%.
+  Comparing each upgraded home with its own past reads a saving of only about 5%. Comparing the upgraded homes with homes left
+  alone recovers about 10%.</p>
+  <p class="asof">Method as of 7 Dec 2026, sear-labs/bldg-energy-savings-verify v0.4.0, with fit checks in the style of ASHRAE Guideline 14. The pilot is simulated: no measured data.</p>
 
   <h2>How it works</h2>
   <ul class="caveats">

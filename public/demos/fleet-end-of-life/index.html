@@ -85,30 +85,8 @@
   <p class="tool-tag">SEAR Lab tool</p>
   <h1>Power plant end-of-life forecast: how much of the ERCOT fleet wears out each year?</h1>
   <p class="subhead">Wind farms, solar panels, batteries and gas plants all have working lives. When do today's reach the end of theirs?</p>
-  <p class="asof">Data as of 7 December 2026. Power plants: Form EIA-860, 2025 final release (data year 2025), generators in ERCOT listed as operable at the end of 2025; transformers: estimated from EIA-861 2025 customer counts, shared to counties by Texas Demographic Center population (Vintage 2024, mid projection); forecast years 2026–2050; lifetimes and material intensities as cited below.</p>
-  <p class="note-published"><strong>What you can do here:</strong> see how many megawatts of today's ERCOT power plants and
-  batteries reach the end of their expected working lives each year from 2026 to 2050, by technology. Narrow it to a
-  weather zone or a county, switch between shorter and longer lifetimes, and tap a year to see what wears out then.
-  Below the plants, see an estimate of the transformers that wear out too, and the tonnes of material in all of it.
-  Preliminary: see the caveats below.</p>
 
   <section class="panel" id="fleet">
-    <p class="takeaway">With middle-case lifetimes, about 129,000 MW of today's ERCOT power plants and batteries reach the end of
-    their working lives between 2026 and 2050, about 5,200 MW a year on average. Gas plants are the largest share, about 38%,
-    followed by wind farms, about 28%. The highest years are 2047 and 2048, when the South Texas Project's nuclear licences end.
-    With shorter lives the total is about 146,000 MW; with longer lives, about 90,000 MW.</p>
-    <p class="takeaway">Transformers wear out too. With middle-case lifetimes, an estimated 3.9 million distribution transformers
-    in ERCOT reach the end of their working lives between 2026 and 2050, about 157,000 a year, along with about 24,000 transformers
-    at power plants, most of them pad-mounts inside wind, solar and battery plants, and about 2,300 at transmission substations.
-    Transformers may well last longer than this assumes; with longer lives, the distribution estimate is about 2.4 million.</p>
-    <p class="takeaway">By weight, concrete dominates: about 22.6 million tonnes in the middle case, most of it in wind turbine
-    foundations, then about 8.5 million tonnes of steel. Each material is shown on its own below.</p>
-    <p class="try" id="try"><span>Try this:</span>
-      <button type="button" data-q="">All of ERCOT</button>
-      <button type="button" data-q="?case=early">Shorter lives</button>
-      <button type="button" data-q="?area=z%3AFWEST">Far West (wind and solar)</button>
-      <button type="button" data-q="?view=total">Running total</button>
-    </p>
     <div class="model out-first">
       <div class="controls">
         <fieldset>
@@ -118,8 +96,6 @@
             <button type="button" data-v="central">Middle</button>
             <button type="button" data-v="late">Longer lives</button>
           </div>
-          <p class="hint">The three cases use shorter, middle and longer lifetimes from observed US retirement ages, nuclear licences
-          and published sources (table below).</p>
         </fieldset>
         <fieldset>
           <legend>Area</legend>
@@ -142,8 +118,6 @@
       </div>
       <div class="output">
         <p id="loading">Loading the fleet…</p>
-        <dl class="readout" id="readout" aria-live="polite"></dl>
-        <p class="line" id="line"></p>
         <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title">MW reaching end of life each year</title></svg>
         <ul class="legend">
           <li><span class="sw g-gas"></span>Gas</li><li><span class="sw g-coal"></span>Coal</li><li><span class="sw g-nuclear"></span>Nuclear</li>
@@ -151,6 +125,8 @@
           <li><span class="sw g-other"></span>Other (incl. flywheels)</li>
         </ul>
         <p class="small-note" id="early-note" style="display:none">With shorter lives, many gas plants are already past their assumed lifetimes, so the first years run high.</p>
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+        <p class="line" id="line"></p>
         <p class="boxhead"><span id="year-head">2026–2050, by technology</span> <button type="button" class="reset" id="year-clear" style="display:none">All years</button></p>
         <div class="table-wrap"><table class="list" id="year-table"></table></div>
         <p class="small-note" id="storage-note"></p>
@@ -174,20 +150,45 @@
           <div class="table-wrap"><table class="list" id="tr-table"></table></div>
           <p class="small-note" id="tr-note"></p>
         </div>
-
-        <div class="tr" id="mat" hidden>
-          <h3>Materials in what wears out <span class="est">Preliminary</span></h3>
-          <p class="small-note">Tonnes of each material in the plants, batteries, transformers and repowered turbines reaching end of
-          life, with a range from the published sources. Concrete would swamp any single total, so each material stands on its own.
-          <span id="mat-where"></span></p>
-          <p class="boxhead"><span>By material</span></p>
-          <div class="table-wrap"><table class="list" id="mat-table"></table></div>
-          <p class="small-note" id="mat-within"></p>
-        </div>
         <p class="small-note" id="tr-error" hidden>Some of the estimates below the plant chart did not load. Reload the page to try again.</p>
       </div>
     </div>
+    <p class="try" id="try"><span>Try this:</span>
+      <button type="button" data-q="">All of ERCOT</button>
+      <button type="button" data-q="?case=early">Shorter lives</button>
+      <button type="button" data-q="?area=z%3AFWEST">Far West (wind and solar)</button>
+      <button type="button" data-q="?view=total">Running total</button>
+    </p>
+    <div class="tr" id="mat" hidden>
+      <h3>Materials in what wears out <span class="est">Preliminary</span></h3>
+      <p class="small-note">Tonnes of each material in the plants, batteries, transformers and repowered turbines reaching end of
+      life, with a range from the published sources. Concrete would swamp any single total, so each material stands on its own.
+      <span id="mat-where"></span></p>
+      <p class="boxhead"><span>By material</span></p>
+      <div class="table-wrap"><table class="list" id="mat-table"></table></div>
+      <p class="small-note" id="mat-within"></p>
+    </div>
+    <p class="small-note">The three cases use shorter, middle and longer lifetimes from observed US retirement ages, nuclear licences
+    and published sources (table below).</p>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>What you can do here:</strong> see how many megawatts of today's ERCOT power plants and
+  batteries reach the end of their expected working lives each year from 2026 to 2050, by technology. Narrow it to a
+  weather zone or a county, switch between shorter and longer lifetimes, and tap a year to see what wears out then.
+  Below the plants, see an estimate of the transformers that wear out too, and the tonnes of material in all of it.
+  Preliminary: see the caveats below.</p>
+  <p class="takeaway">With middle-case lifetimes, about 129,000 MW of today's ERCOT power plants and batteries reach the end of
+  their working lives between 2026 and 2050, about 5,200 MW a year on average. Gas plants are the largest share, about 38%,
+  followed by wind farms, about 28%. The highest years are 2047 and 2048, when the South Texas Project's nuclear licences end.
+  With shorter lives the total is about 146,000 MW; with longer lives, about 90,000 MW.</p>
+  <p class="takeaway">Transformers wear out too. With middle-case lifetimes, an estimated 3.9 million distribution transformers
+  in ERCOT reach the end of their working lives between 2026 and 2050, about 157,000 a year, along with about 24,000 transformers
+  at power plants, most of them pad-mounts inside wind, solar and battery plants, and about 2,300 at transmission substations.
+  Transformers may well last longer than this assumes; with longer lives, the distribution estimate is about 2.4 million.</p>
+  <p class="takeaway">By weight, concrete dominates: about 22.6 million tonnes in the middle case, most of it in wind turbine
+  foundations, then about 8.5 million tonnes of steel. Each material is shown on its own in the tool above.</p>
+  <p class="asof">Data as of 7 December 2026. Power plants: Form EIA-860, 2025 final release (data year 2025), generators in ERCOT listed as operable at the end of 2025; transformers: estimated from EIA-861 2025 customer counts, shared to counties by Texas Demographic Center population (Vintage 2024, mid projection); forecast years 2026–2050; lifetimes and material intensities as cited below.</p>
 
   <h2>What this is, and what it is not</h2>
   <ul class="caveats">

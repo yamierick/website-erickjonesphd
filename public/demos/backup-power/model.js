@@ -63,7 +63,7 @@ export function summarize(list, nKinds = 8) {
 
 // ---- formatting
 export const num = (v) => Math.round(v).toLocaleString("en-US");
-/** Dollars: "$959,000", "$1.13 million", "$412 million", "$1.19 billion". Trailing zeros are trimmed only after a decimal point
+/** Dollars: "$959,000", "$1.13 million", "$412 million", "$1.22 billion". Trailing zeros are trimmed only after a decimal point
  *  (the old one-line rule turned $1,190 million into "$119 million"). */
 const trim = (x) => x.replace(/\.0+$|(\.\d*?)0+$/, "$1");
 export function usd(v) {

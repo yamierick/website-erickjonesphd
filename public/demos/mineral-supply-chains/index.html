@@ -42,14 +42,9 @@
   <p class="subhead">Battery metals come from a handful of countries and companies, and most are refined in fewer still. What would it cost to plan the chain differently?</p>
   <p class="demo-links"><a href="#sources">The papers behind it</a> · Projects: <a href="/projects/critical-mineral-flows/">Critical Mineral Flows</a>, <a href="/projects/lithium-supply-chain/">Lithium Supply Chain Model</a><br>Topic: <a href="/research/critical-minerals/">Critical Mineral Supply Chains</a></p>
 
-  <p class="note-published"><strong>Every number here comes from published SEAR Lab papers</strong>, listed at the bottom
-  with the table or figure each one comes from.
-  Cite the papers, not this page.</p>
-
   <!-- Panel 1: Akhter et al. (2026) -->
   <section class="panel" id="p1">
     <h2>1. Who mines each metal, and where the ore goes</h2>
-    <p class="lede">Pick a metal. The strip ranks all six by how concentrated their 2024 production is; the bars show the largest companies and producing countries, and where each company sends its ore to be processed.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -63,7 +58,6 @@
             <button type="button" data-v="al">Aluminum</button>
           </div>
         </fieldset>
-        <p class="hint">Shares cover only the large companies the paper lists (roughly those above 5–10% of world or national output), so the index slightly understates true concentration.</p>
         <p class="hint">HHI: square each company's percentage share and add them up. 10,000 is one company with everything.</p>
       </div>
       <div class="output">
@@ -80,12 +74,13 @@
         <dl class="readout" id="r1" aria-live="polite"></dl>
       </div>
     </div>
+    <p class="lede">Pick a metal. The strip ranks all six by how concentrated their 2024 production is; the bars show the largest companies and producing countries, and where each company sends its ore to be processed.</p>
+    <p class="hint">Shares cover only the large companies the paper lists (roughly those above 5–10% of world or national output), so the index slightly understates true concentration.</p>
   </section>
 
   <!-- Panel 2: Jones (2024) -->
   <section class="panel" id="p2">
     <h2>2. A least-cost lithium plan, or a lower-carbon one</h2>
-    <p class="lede">One planner builds the world's lithium chain from mine to battery pack, 2020 to 2100, with perfect foresight. Switch between the plan that minimizes cost and the one that minimizes CO₂, and see what changes.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -126,12 +121,12 @@
         <p class="hint">The least-cost plan is the paper's published solution, shipped in its public code. The lower-carbon plan's yearly mine output and stage totals come from solving the same public code for the lowest CO₂. Many plans tie at the lowest CO₂, so the split between spodumene and clay can differ between them; the total mined each year does not.</p>
       </div>
     </div>
+    <p class="lede">One planner builds the world's lithium chain from mine to battery pack, 2020 to 2100, with perfect foresight. Switch between the plan that minimizes cost and the one that minimizes CO₂, and see what changes.</p>
   </section>
 
   <!-- Panel 3: Alavi, Aghapour & Jones (2026) -->
   <section class="panel" id="p3">
     <h2>3. Steering Australian lithium to U.S. plants</h2>
-    <p class="lede">A two-region version of the same model splits the chain between the United States and China, then sends a share of Australia's refined lithium to U.S. cathode and cell plants. Move the slider through the paper's seven scenarios.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -156,7 +151,13 @@
         <dl class="readout" id="r3" aria-live="polite"></dl>
       </div>
     </div>
+    <p class="lede">A two-region version of the same model splits the chain between the United States and China, then sends a share of Australia's refined lithium to U.S. cathode and cell plants. Move the slider through the paper's seven scenarios.</p>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>Every number here comes from published SEAR Lab papers</strong>, listed at the bottom
+  with the table or figure each one comes from.
+  Cite the papers, not this page.</p>
 
   <h2>What this shows</h2>
   <p>Mining is more spread out than it looks from any one country, and refining is less. Copper and aluminum come from many companies; cobalt and manganese from a few. Lithium and nickel score as unconcentrated at the mine, yet most of the ore from Australia, South America and Indonesia is refined in or by companies from one country, China. The paper sorts the metals into three policy groups: reinforce what is already diverse (copper, aluminum), build refining elsewhere (lithium, nickel), and lean on recycling or stockpiles where supply is tight (cobalt, manganese).</p>
