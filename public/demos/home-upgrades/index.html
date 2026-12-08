@@ -59,16 +59,8 @@
   <h1>Home upgrade calculator: what an upgrade would do to your energy bill</h1>
   <p class="subhead">Weatherizing, a heat pump, a heat pump water heater, new windows, an electric car or rooftop solar: how much energy would it save
   a typical Texas home like yours, and what is that worth on the bill?</p>
-  <p class="asof">Data as of 7 December 2026. Electricity: EIA Texas average, October 2025 to September 2026; Power to Choose snapshot, 7 December 2026; Oncor delivery charges effective <span id="asof-oncor">4 October 2026 (base rates 1 June 2026; December adds a one-month charge; the next change is on 1 January 2027)</span>. Gas: Atmos Mid-Tex rates effective with July 2026 bills (Dallas) and October 2026 bills (other cities); gas cost for <span id="asof-gas">December 2026, refreshed monthly</span>. Energy use: NREL ResStock 2025 Release 1 (2018 weather). Solar: PVWatts v8 (typical-year weather).</p>
-  <p class="note-published"><strong>What you can do here:</strong> pick your county, your type of home, how it is heated and an
-  upgrade, and see the predicted change in electricity and gas use for an average home of that kind, and what it is worth a year at
-  today's prices. The prices start at Dallas–Fort Worth defaults, each with its source and date; change any of them to match your own
-  bill. In North Texas you can also see the change month by month. The energy numbers come from the National Renewable Energy
-  Laboratory's ResStock model (<a href="#sources">Sources</a>).</p>
 
   <section class="panel" id="calc">
-    <p class="takeaway">For a gas-heated single-family home in Dallas County, weatherizing is predicted to save about $820 a year at
-    the Texas average electricity price (16¢ per kWh) and today's DFW gas prices. A heat pump saves about $400. Adding 6 kW of rooftop solar to the weatherized home saves about $860 a year more, with no credit for power sent to the grid.</p>
     <div class="model out-first">
       <div class="controls">
         <fieldset>
@@ -110,8 +102,6 @@
         </fieldset>
         <fieldset id="prices">
           <legend>Prices</legend>
-          <p class="hint">Defaults are for Dallas–Fort Worth (Oncor delivery, Atmos Energy Mid-Tex gas), before franchise fees and taxes.
-          Elsewhere in Texas, enter the prices from your own bill.</p>
           <p class="hint" style="margin:.6rem 0 0">Electricity plan</p>
           <div class="seg" id="plan">
             <button type="button" data-v="all-in">All-in price</button>
@@ -165,6 +155,13 @@
       </div>
       <div class="output">
         <p id="loading">Loading…</p>
+        <div id="monthly" hidden>
+          <svg class="chart" id="chart-e" role="img" aria-labelledby="chart-e-title"><title id="chart-e-title">Electricity use by month, before and after</title></svg>
+          <svg class="chart" id="chart-g" role="img" aria-labelledby="chart-g-title"><title id="chart-g-title">Gas use by month, before and after</title></svg>
+          <div class="legend"><span><i class="sw before"></i>Before</span><span><i class="sw after"></i>After the upgrade</span></div>
+          <p class="basis">The monthly split uses the climate zone's all-fuel shape, so a gas-heated home's seasonal split is approximate.
+          The yearly totals are the model's own.</p>
+        </div>
         <p class="boxhead" id="head">Predicted savings (NREL ResStock, average homes)</p>
         <div id="none" class="none" hidden></div>
         <dl class="readout" id="readout" aria-live="polite"></dl>
@@ -174,17 +171,22 @@
         <p class="basis" id="solar-note" hidden></p>
         <p class="basis" id="basis"></p>
         <p class="basis" id="fixed-note"></p>
-        <div id="monthly" hidden>
-          <svg class="chart" id="chart-e" role="img" aria-labelledby="chart-e-title"><title id="chart-e-title">Electricity use by month, before and after</title></svg>
-          <svg class="chart" id="chart-g" role="img" aria-labelledby="chart-g-title"><title id="chart-g-title">Gas use by month, before and after</title></svg>
-          <div class="legend"><span><i class="sw before"></i>Before</span><span><i class="sw after"></i>After the upgrade</span></div>
-          <p class="basis">The monthly split uses the climate zone's all-fuel shape, so a gas-heated home's seasonal split is approximate.
-          The yearly totals are the model's own.</p>
-        </div>
         <p class="basis" id="no-monthly" hidden>Month-by-month numbers are shown for the 16 North Texas (NCTCOG) counties.</p>
       </div>
     </div>
+    <p class="hint">Defaults are for Dallas–Fort Worth (Oncor delivery, Atmos Energy Mid-Tex gas), before franchise fees and taxes.
+    Elsewhere in Texas, enter the prices from your own bill.</p>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>What you can do here:</strong> pick your county, your type of home, how it is heated and an
+  upgrade, and see the predicted change in electricity and gas use for an average home of that kind, and what it is worth a year at
+  today's prices. The prices start at Dallas–Fort Worth defaults, each with its source and date; change any of them to match your own
+  bill. In North Texas you can also see the change month by month. The energy numbers come from the National Renewable Energy
+  Laboratory's ResStock model (<a href="#sources">Sources</a>).</p>
+  <p class="takeaway">For a gas-heated single-family home in Dallas County, weatherizing is predicted to save about $820 a year at
+  the Texas average electricity price (16¢ per kWh) and today's DFW gas prices. A heat pump saves about $400. Adding 6 kW of rooftop solar to the weatherized home saves about $860 a year more, with no credit for power sent to the grid.</p>
+  <p class="asof">Data as of 7 December 2026. Electricity: EIA Texas average, October 2025 to September 2026; Power to Choose snapshot, 7 December 2026; Oncor delivery charges effective <span id="asof-oncor">4 October 2026 (base rates 1 June 2026; December adds a one-month charge; the next change is on 1 January 2027)</span>. Gas: Atmos Mid-Tex rates effective with July 2026 bills (Dallas) and October 2026 bills (other cities); gas cost for <span id="asof-gas">December 2026, refreshed monthly</span>. Energy use: NREL ResStock 2025 Release 1 (2018 weather). Solar: PVWatts v8 (typical-year weather).</p>
 
   <h2>Read these numbers with care</h2>
   <ul class="caveats">

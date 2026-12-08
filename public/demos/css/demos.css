@@ -155,7 +155,8 @@ th, td { border: 1px solid var(--rule); padding: .35rem .6rem; text-align: left;
   font-size: .92rem;
 }
 .model { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; margin: 1.5rem 0; }
-@media (max-width: 800px) { .model { grid-template-columns: 1fr; } }
+/* Tool first: on a phone the visual comes before the settings; supporting text sits in "About this tool" after the tool. */
+@media (max-width: 800px) { .model { grid-template-columns: 1fr; } .model > .output { order: -1; } }
 .controls fieldset {
   border: 1px solid var(--rule);
   border-radius: 6px;

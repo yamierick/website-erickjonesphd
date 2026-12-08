@@ -82,33 +82,10 @@
 <article>
   <h1>The Texas grid: where power is made, where demand is going, and how new loads can power themselves</h1>
   <p class="subhead">Texas runs its own grid. As wind, solar and very large new loads arrive, who makes the power, and who pays for it?</p>
-  <p class="note-published"><strong>What you can do here:</strong> see where Texas makes its electricity, hour by hour; see what
-  a much bigger wind and solar build-out changes for homes, factories and vehicles; and see who pays when communities or data
-  centers make their own power. Every number comes from public data or the lab's published research (<a href="#sources">Sources</a>).</p>
-
-  <details class="contents" id="contents" open>
-    <summary>What's on this page</summary>
-    <ol class="intro-list">
-      <li><a href="#grid-map">Where Texas makes its power</a>, by season and time of day.</li>
-      <li><a href="#sectors">Where demand is going</a>: does a greener grid change what homes, factories and vehicles burn?</li>
-      <li><a href="#communities">Communities making their own power</a>, and what it does to everyone else's bill.</li>
-      <li><a href="#datacenters">Data centers making their own power</a>: what it costs them, and how well it keeps the lights on.</li>
-    </ol>
-  </details>
-
   <!-- (a) ------------------------------------------------------------------------------------------ -->
   <section class="panel" id="grid-map">
     <p class="kicker">1 · Supply today</p>
     <h2>Where Texas makes its power, by season and time of day <span class="src-tag">public ERCOT data</span></h2>
-    <p class="takeaway">Texas makes its power in different places at different hours: solar across the west and center at midday,
-    wind in the west at night, and gas near the big cities around the clock.</p>
-    <p class="lede">ERCOT runs the grid that serves most of Texas. Each hexagon is a patch about 10 miles across, colored by its
-    largest source of electricity; paler means less output.</p>
-    <p class="try" id="a-try"><span>Try this:</span>
-      <button type="button" data-s="summer" data-t="midday">Summer midday</button>
-      <button type="button" data-s="summer" data-t="evening">Summer evening</button>
-      <button type="button" data-s="all" data-t="night">Night</button>
-    </p>
     <div class="model map-first">
       <div class="controls">
         <fieldset>
@@ -146,17 +123,31 @@
         <div class="tip" id="a-tip" role="status"></div>
       </div>
     </div>
+    <p class="try" id="a-try"><span>Try this:</span>
+      <button type="button" data-s="summer" data-t="midday">Summer midday</button>
+      <button type="button" data-s="summer" data-t="evening">Summer evening</button>
+      <button type="button" data-s="all" data-t="night">Night</button>
+    </p>
+    <p class="takeaway">Texas makes its power in different places at different hours: solar across the west and center at midday,
+    wind in the west at night, and gas near the big cities around the clock.</p>
+    <p class="lede">ERCOT runs the grid that serves most of Texas. Each hexagon is a patch about 10 miles across, colored by its
+    largest source of electricity; paler means less output.</p>
   </section>
+
+  <details class="contents" id="contents" open>
+    <summary>What's on this page</summary>
+    <ol class="intro-list">
+      <li><a href="#grid-map">Where Texas makes its power</a>, by season and time of day.</li>
+      <li><a href="#sectors">Where demand is going</a>: does a greener grid change what homes, factories and vehicles burn?</li>
+      <li><a href="#communities">Communities making their own power</a>, and what it does to everyone else's bill.</li>
+      <li><a href="#datacenters">Data centers making their own power</a>: what it costs them, and how well it keeps the lights on.</li>
+    </ol>
+  </details>
 
   <!-- (b) ------------------------------------------------------------------------------------------ -->
   <section class="panel" id="sectors">
     <p class="kicker">2 · Where demand is going</p>
     <h2>A greener grid, and what everyone else burns</h2>
-    <p class="takeaway">A much bigger Texas wind and solar build-out pushes coal off the grid sooner, but on its own it barely changes
-    what factories, vehicles and buildings burn. They keep running mostly on gas and oil products. Industry gains the most electricity.</p>
-    <p class="lede">Aghapour, Alavi, Atitebi and Jones (2025) ran a model of the whole Texas economy twice: once on its usual path,
-    and once with a large wind and solar build-out. Each year shows two bars: the usual path (left) and more wind and solar (right).
-    Energy is in exajoules (EJ), a unit for very large amounts. Try <em>Difference</em> to see only the gap between them.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -191,16 +182,17 @@
         Figures 1 and 2; the solar and wind build-out is the paper's Table 1 (details under <a href="#sources">Sources</a>).</p>
       </div>
     </div>
+    <p class="takeaway">A much bigger Texas wind and solar build-out pushes coal off the grid sooner, but on its own it barely changes
+    what factories, vehicles and buildings burn. They keep running mostly on gas and oil products. Industry gains the most electricity.</p>
+    <p class="lede">Aghapour, Alavi, Atitebi and Jones (2025) ran a model of the whole Texas economy twice: once on its usual path,
+    and once with a large wind and solar build-out. Each year shows two bars: the usual path (left) and more wind and solar (right).
+    Energy is in exajoules (EJ), a unit for very large amounts. Try <em>Difference</em> to see only the gap between them.</p>
   </section>
 
   <!-- (c) ------------------------------------------------------------------------------------------ -->
   <section class="panel" id="communities">
     <p class="kicker">3 · Customers who make their own</p>
     <h2>Communities making their own power, and what it does to everyone else</h2>
-    <p class="takeaway">When communities make their own power, they pay less. The utility sells less, raises its price, and its other
-    customers pay more. Taken together, serving everyone costs more, not less, and the communities still lean on the utility as backup.</p>
-    <p class="lede">Jones (2020) modeled a utility serving 40 identical communities, each of which can build its own solar or wind or
-    keep buying from the utility. Slide the number of communities that make their own power, and switch between measures.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -227,19 +219,16 @@
         <p class="foot" id="c-foot"></p>
       </div>
     </div>
+    <p class="takeaway">When communities make their own power, they pay less. The utility sells less, raises its price, and its other
+    customers pay more. Taken together, serving everyone costs more, not less, and the communities still lean on the utility as backup.</p>
+    <p class="lede">Jones (2020) modeled a utility serving 40 identical communities, each of which can build its own solar or wind or
+    keep buying from the utility. Slide the number of communities that make their own power, and switch between measures.</p>
   </section>
 
   <!-- (d) ------------------------------------------------------------------------------------------ -->
   <section class="panel" id="datacenters">
     <p class="kicker">4 · Big new loads</p>
     <h2>What it means when a big data center makes its own power</h2>
-    <p class="takeaway">A large AI data center can build its own power plant and stay on the grid. The cheapest setups protect least
-    when the grid goes down. All-geothermal protects most and, in the paper's estimates, still costs less than buying everything from
-    the grid.</p>
-    <p class="lede">Jones Jr. and Jones Sr. (2026) compared six ways a 250-megawatt AI data center in Texas could make its own
-    power. Left is cheaper; up is better protected from a grid outage. Pick a mix to see what it is built from.</p>
-    <p class="scope">This panel covers the data center's own costs and how well it rides through an outage. It does not show
-    what the project means for its neighbors: their bills, air, health, water or jobs.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -268,7 +257,19 @@
         <div class="tip" id="d-tip" role="status"></div>
       </div>
     </div>
+    <p class="takeaway">A large AI data center can build its own power plant and stay on the grid. The cheapest setups protect least
+    when the grid goes down. All-geothermal protects most and, in the paper's estimates, still costs less than buying everything from
+    the grid.</p>
+    <p class="lede">Jones Jr. and Jones Sr. (2026) compared six ways a 250-megawatt AI data center in Texas could make its own
+    power. Left is cheaper; up is better protected from a grid outage. Pick a mix to see what it is built from.</p>
+    <p class="scope">This panel covers the data center's own costs and how well it rides through an outage. It does not show
+    what the project means for its neighbors: their bills, air, health, water or jobs.</p>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>What you can do here:</strong> see where Texas makes its electricity, hour by hour; see what
+  a much bigger wind and solar build-out changes for homes, factories and vehicles; and see who pays when communities or data
+  centers make their own power. Every number comes from public data or the lab's published research (<a href="#sources">Sources</a>).</p>
 
   <h2>What this shows</h2>
   <p>ERCOT's power comes from different places at different hours. Gas leads most hexagons around Houston, Dallas and Corpus Christi at every

@@ -61,15 +61,9 @@
   <p class="subhead">When there are not enough doses to go around, who gets served first, and what does the shortage cost?</p>
   <p class="demo-links"><a href="#sources">The papers behind it</a> · Project: <a href="/projects/covid-last-mile/">COVID-19 Last-Mile Distribution</a><br>Topic: <a href="/research/community-health/">Community Infrastructure and Health Analytics</a></p>
 
-  <p class="note-published"><strong>Every number here comes from a published SEAR Lab paper or from its public code</strong>, listed
-  at the bottom with the table or sentence each one comes from. Cite the paper, not this page.</p>
-
   <!-- ============================== Panel A ============================== -->
   <section class="panel" id="map-panel">
     <h2>1. Where the pandemic hit: Houston by ZIP code</h2>
-    <p class="lede">The project mapped COVID-19 cases and deaths across Houston-area ZIP codes to see where the burden and vulnerable
-      communities overlap. Switch layers, pick a region, or look up a ZIP code. Counts are totals for each ZIP code from one snapshot;
-      they are not rates, and nothing here describes individual people.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -102,6 +96,9 @@
         <dl class="readout" id="map-readout"></dl>
       </div>
     </div>
+    <p class="lede">The project mapped COVID-19 cases and deaths across Houston-area ZIP codes to see where the burden and vulnerable
+      communities overlap. Switch layers, pick a region, or look up a ZIP code. Counts are totals for each ZIP code from one snapshot;
+      they are not rates, and nothing here describes individual people.</p>
     <p class="hint">The paper's model uses <strong>97</strong> ZIP codes in Harris County
       (77002–77099, Table 2). The project's public GIS covers a wider area: <strong>147</strong> ZIP codes in eight regions, with
       49,365 confirmed cases and 487 deaths in the snapshot. The map shows the GIS as published; the date of its snapshot is not recorded.</p>
@@ -112,9 +109,6 @@
   <!-- ============================== Panel B ============================== -->
   <section class="panel" id="sc">
     <h2>2. More vaccine, or smarter distribution?</h2>
-    <p class="lede">A network model shipped doses from 5 hubs through 278 providers to about 654,000 people over 60 and health care
-      workers, at the lowest cost, with a penalty for every person left unserved. The paper ran eight scenarios: the supply available
-      then and two, three and four times it, each shared equally or prioritized to the most vulnerable communities.</p>
     <div class="model">
       <div class="controls">
         <fieldset>
@@ -151,10 +145,17 @@
         <dl class="readout" id="sc-readout"></dl>
       </div>
     </div>
+    <p class="lede">A network model shipped doses from 5 hubs through 278 providers to about 654,000 people over 60 and health care
+      workers, at the lowest cost, with a penalty for every person left unserved. The paper ran eight scenarios: the supply available
+      then and two, three and four times it, each shared equally or prioritized to the most vulnerable communities.</p>
     <p class="hint">Bars are the public repository's reconstruction of the eight scenarios. The reconstruction orders ZIP codes by the CDC Social Vulnerability Index as a
       public stand-in for the Community Health Index, and prices every unserved person at $70 (two Pfizer doses then), the top of the
       paper's $35–$70 range. Its "most vulnerable third of ZIP codes" is not the same group as the paper's ten prioritized communities.</p>
   </section>
+
+  <h2 id="about">About this tool</h2>
+  <p class="note-published"><strong>Every number here comes from a published SEAR Lab paper or from its public code</strong>, listed
+  at the bottom with the table or sentence each one comes from. Cite the paper, not this page.</p>
 
   <h2>What this shows</h2>
   <p>In early 2021 COVID-19 vaccines were scarce, and older adults and communities of color had been hit hardest. Getting doses to them
