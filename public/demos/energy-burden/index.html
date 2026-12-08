@@ -136,7 +136,7 @@
               <option value="eh">Homes heated with electricity</option>
               <option value="pv">Below 200% of the poverty line</option>
               <option value="mi">Median household income</option>
-              <option value="ap">Apartment complexes (Tarrant County)</option>
+              <option value="ap">Apartment complexes (Tarrant, Dallas, Johnson)</option>
             </select>
           </label>
           <p class="hint">Housing figures only: a block group's energy burden is its census tract's.</p>
@@ -156,7 +156,7 @@
         <div class="legend bgl" id="bg-legend" hidden></div>
         <p class="credit" id="nb-credit" hidden>Neighborhood boundaries: City of Fort Worth, Neighborhood Organizations (CC BY 4.0); City of Dallas, Neighborhood and Homeowner Associations; City of Arlington, Neighborhoods.</p>
         <p class="credit" id="bg-credit" hidden>Block groups: U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates.</p>
-        <p class="credit" id="bg-credit-ap" hidden>Apartment complexes: Tarrant Appraisal District, 2026 appraisal roll and parcels (retrieved 2026-09-26).</p>
+        <p class="credit" id="bg-credit-ap" hidden>Apartment complexes: Tarrant Appraisal District, 2026 appraisal roll and parcels (retrieved 2026-09-26); Dallas Central Appraisal District, 2026 appraisal data and parcels (retrieved 2026-12-08); Johnson Central Appraisal District, 2026 certified export and GIS parcels (retrieved 2026-12-08).</p>
         <p class="credit" id="layer-error" hidden>That layer did not load. Reload the page to try again.</p>
         <p class="area-line" id="area-line"></p>
         <p class="boxhead" id="area-name">Texas</p>
@@ -201,11 +201,11 @@
   what weatherizing or a heat pump would save them each year. Search for a city or ZIP code, click a tract for its numbers, or use
   the list of tracts to start with. Show tax-credit apartment properties, or neighborhood association areas in Dallas, Fort Worth
   and Arlington, and click one for its numbers. In the 10 core Dallas–Fort Worth counties, show block groups coloured by a housing
-  measure (renters, apartments, older homes, electric heat, poverty, income, or Tarrant County apartment complexes) and click one
+  measure (renters, apartments, older homes, electric heat, poverty, income, or apartment complexes in Tarrant, Dallas and Johnson counties) and click one
   for its housing figures and its tract's energy burden. The numbers are SEAR Lab estimates from public data (<a href="#sources">Sources</a>).</p>
   <p class="takeaway">About 4.2 million Texas households are low-income. On average they spend 6.3% of their income on home
   energy, against about 2% for all Texas households, and about 2 million of them spend more than 6%. Weatherizing one of their homes would save about $270 a year.</p>
-  <p class="asof">Data as of 7 December 2026. Energy burden: DOE LEAD 2022 update (ACS 2018–2022); tax-credit properties: HUD LIHTC database, 2024 release (Texas properties placed in service through 2023); transportation: HUD/DOT Location Affordability Index v3 (2012–2016 data); savings: NREL ResStock 2025 Release 1; boundaries: 2020 Census. Block groups (8 December 2026): ACS 2020–2024 5-year estimates; Tarrant County apartment complexes: Tarrant Appraisal District 2026 appraisal roll (retrieved 26 September 2026).</p>
+  <p class="asof">Data as of 7 December 2026. Energy burden: DOE LEAD 2022 update (ACS 2018–2022); tax-credit properties: HUD LIHTC database, 2024 release (Texas properties placed in service through 2023); transportation: HUD/DOT Location Affordability Index v3 (2012–2016 data); savings: NREL ResStock 2025 Release 1; boundaries: 2020 Census. Block groups (8 December 2026): ACS 2020–2024 5-year estimates; apartment complexes: 2026 appraisal-district data for Tarrant County (retrieved 26 September 2026) and Dallas and Johnson counties (retrieved 8 December 2026).</p>
 
   <h2>Read these numbers with care</h2>
   <ul class="caveats">
@@ -222,8 +222,9 @@
     <li>Block-group figures are survey estimates with wide margins. Each card shows the 90% margin. Where the margin is wide the value is marked
     "use with caution"; where it is too wide (more than 20 percentage points for a share, or a coefficient of variation above 30% for income)
     it is not shown and reads "too uncertain at this scale", which does not mean zero.</li>
-    <li>Apartment complexes come from the Tarrant Appraisal District roll and are counted by block group; the roll has no unit counts, so
-    "homes in buildings with 5+ units" (ACS) stands in for apartment homes. Other counties are not covered yet, which does not mean they have none.</li>
+    <li>Apartment complexes come from the appraisal districts of Tarrant, Dallas and Johnson counties and are counted by block group. Only
+    Dallas lists apartment homes; elsewhere "homes in buildings with 5+ units" (ACS) stands in for them. Other counties are not covered yet,
+    which does not mean they have none.</li>
   </ul>
 
   <h2 id="sources">Sources</h2>
@@ -235,9 +236,9 @@
     <li>HUD/DOT Location Affordability Index v3: modelled transportation costs, by census tract.</li>
     <li>Neighborhood boundaries: City of Fort Worth, Neighborhood Organizations (CC BY 4.0); City of Dallas, Neighborhood and Homeowner Associations; City of Arlington, Neighborhoods.</li>
     <li>U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates: housing characteristics by block group, 10 Dallas–Fort Worth core counties (Collin, Dallas, Denton, Ellis, Johnson, Kaufman, Parker, Rockwall, Tarrant, Wise).</li>
-    <li>Tarrant Appraisal District, 2026 appraisal roll and parcels (retrieved 2026-09-26): apartment complexes and duplex-to-fourplex properties, summed by block group.</li>
+    <li>Tarrant Appraisal District, 2026 appraisal roll and parcels (retrieved 2026-09-26); Dallas Central Appraisal District, 2026 appraisal data and parcels (retrieved 2026-12-08); Johnson Central Appraisal District, 2026 certified export and GIS parcels (retrieved 2026-12-08): apartment complexes (and, for Dallas, apartment homes) and duplex-to-fourplex properties, summed by block group.</li>
     <li>Combined by the SEAR Lab, University of Texas at Arlington (2026). <a
-    href="https://github.com/sear-labs/tx-energy-burden-screen">Code (MIT licence)</a>, commit 1f059de.</li>
+    href="https://github.com/sear-labs/tx-energy-burden-screen">Code (MIT licence)</a>, commit 5779aab.</li>
   </ol>
 </article>
 </main>

@@ -21,6 +21,7 @@ let DATA = null, TR = [], byId = new Map(), paths = [], state = { ...DEFAULTS };
 let PROPS = null, propById = new Map(), AREAS = null, areaById = new Map(), areaPaths = new Map(), PLACES = null, placeByLabel = new Map();
 let BG = null, bgById = new Map(), bgPaths = new Map(), bgDrawn = "";
 /** Block group as people say it: 480850301011 -> "Block group 1, census tract 301.01". */
+const CAD = { Tarrant: "Tarrant Appraisal District", Dallas: "Dallas Central Appraisal District", Johnson: "Johnson Central Appraisal District" };
 const bgName = (id) => `Block group ${id.slice(11)}, census tract ${tractNo(id.slice(0, 11))}`;
 const svg = $("#map");
 const cache = {};
@@ -137,7 +138,7 @@ function drawLegend() {
     const b = BG_METRICS[state.bgm];
     bl.innerHTML = `<strong>Block groups, ${b.short.toLowerCase()}:</strong> `
       + b.legend.map((lab, k) => `<span><i class="sw" style="background:var(--c${k + 1})"></i>${lab}</span>`).join("")
-      + (state.bgm === "ap" ? `<span><i class="sw" style="background:var(--nodata)"></i>not covered yet (outside Tarrant County)</span>`
+      + (state.bgm === "ap" ? `<span><i class="sw" style="background:var(--nodata)"></i>not covered yet (outside Tarrant, Dallas and Johnson counties)</span>`
         : `<span><i class="sw hatchsw"></i>too uncertain at this scale</span><span><i class="sw dotsw"></i>use with caution</span>`
           + `<span><i class="sw" style="background:var(--nodata)"></i>no data</span>`);
   }
@@ -238,9 +239,10 @@ function drawReadout() {
     };
     const tf = BG.tracts[b.id.slice(0, 11)] || [null, null, null, null];
     const ap = b.ap
-      ? [["Apartment complexes", num(b.ap[0]), `${num(b.ap[1])} built before 1980${b.ap[3] ? `; median year built ${b.ap[3]}` : ""}; Tarrant Appraisal District`],
-         ["Duplex-to-fourplex properties", num(b.ap[4]), "Tarrant Appraisal District"]]
-      : [["Apartment complexes", "not covered yet", "Tarrant County only so far"]];
+      ? [["Apartment complexes", num(b.ap[0]), `${num(b.ap[1])} built before 1980${b.ap[3] ? `; median year built ${b.ap[3]}` : ""}; ${CAD[b.c]}`],
+         ...(b.ap[5] != null ? [["Apartment homes", num(b.ap[5]), `in complexes that list a unit count; ${CAD[b.c]}`]] : []),
+         ["Duplex-to-fourplex properties", num(b.ap[4]), CAD[b.c]]]
+      : [["Apartment complexes", "not covered yet", "Tarrant, Dallas and Johnson counties only so far"]];
     readout($("#bg"), [
       ["Households", b.hh != null ? num(b.hh) + (b.hm != null ? ` ± ${num(b.hm)}` : "") : "no data", "ACS 2020–2024"],
       ...["rs", "a5", "b8", "eh", "pv", "mi"].map(row),

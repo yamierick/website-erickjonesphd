@@ -118,8 +118,8 @@ export function topCounties(tracts, k = 5) {
   return counties(tracts).sort((a, b) => b.above6 - a.above6).slice(0, k);
 }
 
-/** Block-group housing measures (ACS 2020–2024 5-year, 10 Dallas–Fort Worth core counties), plus Tarrant County apartment
- *  complexes from the appraisal roll. Block groups carry no energy burden of their own (DOE LEAD is by tract). */
+/** Block-group housing measures (ACS 2020–2024 5-year, 10 Dallas–Fort Worth core counties), plus apartment complexes
+ *  from the Tarrant, Dallas and Johnson appraisal districts. Block groups carry no energy burden of their own (DOE LEAD is by tract). */
 const SHARE5 = ["under 20%", "20–40%", "40–60%", "60–80%", "80% or more"];
 export const BG_METRICS = {
   rs: { label: "Households that rent", short: "Renters", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
@@ -130,13 +130,13 @@ export const BG_METRICS = {
     legend: ["under 10%", "10–20%", "20–30%", "30–40%", "40% or more"] },
   mi: { label: "Median household income", short: "Median income", kind: "usd", breaks: [50000, 75000, 100000, 150000],
     legend: ["under $50,000", "$50,000–74,999", "$75,000–99,999", "$100,000–149,999", "$150,000 or more"] },
-  ap: { label: "Apartment complexes (Tarrant County appraisal roll)", short: "Apartment complexes", kind: "count", breaks: [1, 2, 4, 7],
+  ap: { label: "Apartment complexes (Tarrant, Dallas and Johnson appraisal districts)", short: "Apartment complexes", kind: "count", breaks: [1, 2, 4, 7],
     legend: ["none", "1", "2–3", "4–6", "7 or more"] },
 };
 export const BG_KEYS = Object.keys(BG_METRICS);
 
 /** A block group's value for a measure. status: "ok", "caution" (show with a marker), "withheld" (too uncertain at this
- *  scale; never shown as zero), "nodata", or "notcovered" (apartments outside Tarrant County: not covered yet, not zero). */
+ *  scale; never shown as zero), "nodata", or "notcovered" (apartments outside Tarrant, Dallas and Johnson counties: not covered yet, not zero). */
 export function bgValue(b, k) {
   if (k === "ap") {
     if (!b.ap) return { v: null, moe: null, status: "notcovered" };
