@@ -217,7 +217,7 @@ function evPanel() {
     ? `By weight: about ${tons(sumArr(mod.t))} tonnes of pack modules${tons(sumArr(mod.low)) === tons(sumArr(mod.high)) ? "" : ` (range ${range(sumArr(mod.low), sumArr(mod.high))})`}, holding about `
       + inside.map((e) => `${tons(sumArr(e.t))} t of ${materialName(e.m).toLowerCase()}`).join(", ") + ". These are not in the ERCOT materials table above."
     : "";
-  $("#ev-grid").textContent = `For scale: ERCOT's grid batteries reaching end of life in the same years come to about ${gwh(sumArr(a.grid))} (ERCOT only).`;
+  $("#ev-grid").textContent = `For scale: ERCOT's grid batteries retiring in 2026–2050 come to about ${gwh(sumArr(a.grid))} (ERCOT only; the EV figures above are for all of Texas).`;
 }
 
 function yearTable(agg) {
