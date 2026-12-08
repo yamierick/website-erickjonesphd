@@ -112,7 +112,12 @@ export const MATERIALS = {
   plastics: "Plastics", copper: "Copper", battery_cells: "Battery cells", enclosure_and_bos: "Battery enclosures and other parts",
   silicon: "Silicon", paper_pressboard: "Paper and pressboard (transformer insulation)", chromium: "Chromium", nickel: "Nickel",
   lead: "Lead", neodymium: "Neodymium", silver: "Silver", dysprosium: "Dysprosium", cobalt: "Cobalt", graphite: "Graphite",
-  lithium: "Lithium", manganese: "Manganese",
+  lithium: "Lithium", manganese: "Manganese", molybdenum: "Molybdenum",
+  steel_and_alloys: "Steel and alloys (simple-cycle gas turbines)", steel_and_cast_iron: "Steel and cast iron (gas engines)",
+  container_shell_and_wood: "Battery containers (shell and wood)", stainless_steel: "Stainless steel (battery enclosures)",
+  electronics: "Electronics (battery enclosures)", gypsum_board: "Gypsum board (battery enclosures)",
+  busbars_al_cu: "Busbars, aluminum and copper (battery enclosures)", cables: "Cables (battery enclosures)",
+  coolant: "Coolant (battery enclosures)", other: "Other (battery enclosures)", battery_modules: "EV battery pack modules",
 };
 export const materialName = (m) => MATERIALS[m] || m.replace(/_/g, " ");
 
@@ -122,7 +127,7 @@ export const materialName = (m) => MATERIALS[m] || m.replace(/_/g, " ");
 export function aggregateTonnes(tdata, caseKey, zone) {
   const len = tdata.years.length, acc = { main: {}, within: {} };
   tdata.rows.forEach((row, i) => {
-    if (zone && row.z !== zone) return;
+    if (zone ? row.z !== zone : row.z === EV_ZONE) return;  // "" = all of ERCOT, which leaves out the statewide EV packs
     const box = row.w ? acc.within : acc.main;
     const e = (box[row.m] ||= { m: row.m, low: new Array(len).fill(0), t: new Array(len).fill(0), high: new Array(len).fill(0) });
     for (let y = 0; y < len; y++) { e.low[y] += tdata.low[caseKey][i][y]; e.t[y] += tdata.t[caseKey][i][y]; e.high[y] += tdata.high[caseKey][i][y]; }
@@ -130,6 +135,18 @@ export function aggregateTonnes(tdata, caseKey, zone) {
   const tot = (e) => e.t.reduce((s, v) => s + v, 0);
   const sorted = (o) => Object.values(o).sort((a, b) => tot(b) - tot(a));
   return { years: tdata.years, materials: sorted(acc.main), within: sorted(acc.within) };
+}
+
+/** Tonnes rows with this zone are Texas EV battery packs: statewide, not ERCOT, never on the zone list or in ERCOT's tonnes. */
+export const EV_ZONE = "TEXAS";
+
+/** Texas light-duty EV battery packs (statewide, ev.json): retired GWh and vehicles per year by drivetrain, GWh still in
+ *  service, retired GWh by chemistry, and ERCOT grid battery GWh for scale. */
+export function aggregateEV(edata, caseKey) {
+  const len = edata.years.length, tot = new Array(len).fill(0), veh = new Array(len).fill(0);
+  for (const d of edata.drives) for (let y = 0; y < len; y++) { tot[y] += edata.gwh[caseKey][d][y]; veh[y] += edata.n[caseKey][d][y]; }
+  return { years: edata.years, by: edata.gwh[caseKey], n: edata.n[caseKey], total: tot, vehicles: veh,
+    inService: edata.in_service_gwh[caseKey], inServiceN: edata.in_service_n[caseKey], chem: edata.chem_gwh[caseKey], grid: edata.grid_gwh[caseKey] };
 }
 
 /** The weather zone tonnes can show for an area: tonnes are by zone, so a county shows all of ERCOT. */

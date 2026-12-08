@@ -1,7 +1,7 @@
 // Power plant end-of-life forecast: controls, readout, stacked bar charts and year tables.
 // Plants and batteries: fleet.json. Transformers (estimated): transformers.json. Wind repowering: repower.json.
-// Materials (tonnes, by weather zone): tonnes.json.
-import { GROUPS, ZONES, CASES, TCLASSES, aggregate, aggregateTransformers, aggregateRepower, aggregateTonnes, tonnesZone, materialName,
+// Materials (tonnes, by weather zone): tonnes.json. Texas EV battery packs (statewide, not ERCOT): ev.json.
+import { GROUPS, ZONES, CASES, TCLASSES, aggregate, aggregateTransformers, aggregateRepower, aggregateTonnes, aggregateEV, EV_ZONE, tonnesZone, materialName,
   cumulative, summarize, areas, mw, pct, about, areaName, DEFAULTS, parseState, serializeState } from "./model.js";
 
 const $ = (s) => document.querySelector(s);
@@ -14,7 +14,7 @@ const el = (tag, attrs = {}, text) => {
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-let data, tdata, rdata, ndata, state, known, raf = 0, urlTimer = null;
+let data, tdata, rdata, ndata, edata, state, known, raf = 0, urlTimer = null;
 const count = (v) => Math.round(v).toLocaleString("en-US");
 // Transformer figures are estimates: round them ("3.9 million", "157,000", "23").
 const est = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1) + " million" : v >= 10000 ? (Math.round(v / 1000) * 1000).toLocaleString("en-US") : about(v));
@@ -52,6 +52,7 @@ function render() {
   repowering();
   transformers();
   materials();
+  evPanel();
 }
 
 /** Stacked bars, one per year. layers: [{cls, v: values}] bottom first; unit: axis label; fmt: tooltip value. */
@@ -184,6 +185,41 @@ function materials() {
     : "";
 }
 
+// Whole GWh from 10 up, so the panel agrees with the takeaway (355 GWh, 1,265 GWh).
+const gwh = (v) => (v >= 10 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1)) + " GWh";
+const millions = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1) + " million" : about(v));
+
+/** Texas EV battery packs: statewide, not ERCOT, so the area choice does not apply; the lifetimes case, view and year do. */
+function evPanel() {
+  const box = $("#ev");
+  if (!edata) { box.hidden = true; return; }
+  box.hidden = false;
+  const a = aggregateEV(edata, state.case), run = state.view === "total", ser = (v) => (run ? cumulative(v) : v);
+  const total = sumArr(a.total), yi = state.year ? a.years.indexOf(state.year) : -1;
+  const after2040 = sumArr(a.total.slice(a.years.indexOf(2041))) / (total || 1);
+  const caseLabel = { early: "shorter", central: "middle-case", late: "longer" }[state.case] + " lifetimes";
+  $("#ev-readout").innerHTML = dl([
+    ["EV packs reaching end of life, 2026–2050", gwh(total), `about ${millions(sumArr(a.vehicles))} vehicles, ${caseLabel}, all of Texas`],
+    [yi >= 0 ? `In ${state.year}` : "After 2040", yi >= 0 ? gwh(a.total[yi]) : pct(after2040),
+      yi >= 0 ? `about ${about(a.vehicles[yi])} vehicles` : "of the 2026–2050 total"],
+    ["Still on the road in 2050", gwh(a.inService.at(-1)), `about ${millions(a.inServiceN.at(-1))} vehicles`],
+  ]);
+  bars($("#ev-chart"), a.years, edata.drives.map((d) => ({ cls: "e-" + d, v: ser(a.by[d]) })), {
+    unit: "GWh", fmt: gwh, small: true,
+    title: `${run ? "Running total of" : ""} Texas EV battery pack GWh reaching end of life${run ? ", 2026–2050" : " each year, 2026–2050"}, all of Texas`.trim(),
+  });
+  $("#ev-head").textContent = run ? "Running total of EV battery packs reaching end of life, all of Texas (GWh)"
+    : "EV battery packs reaching end of life each year, all of Texas (GWh)";
+  const t = ndata ? aggregateTonnes(ndata, state.case, EV_ZONE) : null;
+  const mod = t && t.materials.find((e) => e.m === "battery_modules");
+  const inside = t ? t.within.filter((e) => sumArr(e.t) >= 0.5) : [];
+  $("#ev-tonnes").textContent = mod
+    ? `By weight: about ${tons(sumArr(mod.t))} tonnes of pack modules${tons(sumArr(mod.low)) === tons(sumArr(mod.high)) ? "" : ` (range ${range(sumArr(mod.low), sumArr(mod.high))})`}, holding about `
+      + inside.map((e) => `${tons(sumArr(e.t))} t of ${materialName(e.m).toLowerCase()}`).join(", ") + ". These are not in the ERCOT materials table above."
+    : "";
+  $("#ev-grid").textContent = `For scale: ERCOT's grid batteries reaching end of life in the same years come to about ${gwh(sumArr(a.grid))} (ERCOT only).`;
+}
+
 function yearTable(agg) {
   const yi = state.year ? agg.years.indexOf(state.year) : -1;
   const sums = Object.fromEntries(GROUPS.map((g) => [g.key, agg.by[g.key].reduce((a, b) => a + b, 0)]));
@@ -214,7 +250,8 @@ async function main() {
   const get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   [data, tdata, rdata, ndata] = await Promise.all([get("./fleet.json"), get("./transformers.json").catch(() => null),
     get("./repower.json").catch(() => null), get("./tonnes.json").catch(() => null)]);
-  if (!tdata || !rdata || !ndata) $("#tr-error").hidden = false;
+  edata = await get("./ev.json").catch(() => null);
+  if (!tdata || !rdata || !ndata || !edata) $("#tr-error").hidden = false;
   const a = areas(data, tdata);
   known = new Set([...a.zones.map((z) => "z:" + z), ...a.counties.map((c) => "c:" + c)]);
   $("#area").innerHTML = `<option value="">All of ERCOT</option><optgroup label="Weather zone">`
@@ -226,7 +263,7 @@ async function main() {
   $("#view").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) update({ view: b.dataset.v }); });
   $("#area").addEventListener("change", (e) => update({ area: e.target.value }));
   const pick = (e) => { const g = e.target.closest(".bar"); if (g) update({ year: Number(g.dataset.y) === state.year ? 0 : Number(g.dataset.y) }); };
-  for (const id of ["#chart", "#tr-dist", "#tr-plant"]) {
+  for (const id of ["#chart", "#tr-dist", "#tr-plant", "#ev-chart"]) {
     $(id).addEventListener("click", pick);
     $(id).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
   }
