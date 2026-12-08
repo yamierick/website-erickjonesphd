@@ -1,4 +1,5 @@
-// Backup power screen: pure functions over facilities.json (one record per critical facility in the 16 NCTCOG counties).
+// Backup power screen: pure functions over facilities.json (the 16 NCTCOG counties, the default view) and facilities_texas.json
+// (all 254 counties, loaded when picked). One record per critical facility.
 // Data: SEAR Lab backup power screen (DFW GIS chat). Short keys are listed in the builder's convert.py.
 
 /** Map colour classes: the facility's census tract on the CDC/ATSDR Social Vulnerability Index (percentile, 0–100). */
@@ -26,17 +27,25 @@ export function filterFacilities(list, s) {
     && (!q || f.nm.toLowerCase().includes(q) || (f.ci || "").toLowerCase().includes(q)));
 }
 
-/** Sorted copy: largest first on one column, unknowns last, then by name. No composite score. */
+/** Sorted copy: largest first on one column, unknowns last, then by name. No composite score.
+ *  On the outage columns, approximate county readings (ap: capped at the county's customer total) come after measured ones,
+ *  so they are never at the top of the list (DFW GIS chat, 2026-12-07). */
 export function sortFacilities(list, sort) {
-  const key = (SORTS[sort] || SORTS.v).key;
+  const key = (SORTS[sort] || SORTS.v).key, outage = sort === "oh" || sort === "ol";
+  const tier = (f, x) => (x == null ? 2 : outage && f.ap ? 1 : 0);
   return [...list].sort((a, b) => {
-    const x = key(a), y = key(b);
-    if (x == null && y == null) return a.nm.localeCompare(b.nm);
-    if (x == null) return 1;
-    if (y == null) return -1;
+    const x = key(a), y = key(b), ta = tier(a, x), tb = tier(b, y);
+    if (ta !== tb) return ta - tb;
+    if (ta === 2) return a.nm.localeCompare(b.nm);
     return y - x || a.nm.localeCompare(b.nm);
   });
 }
+
+/** Ozone nonattainment areas by county (EPA Green Book, current to 30 November 2026; the record's oz flag says whether). */
+const OZONE = { "Dallas–Fort Worth": ["Collin", "Dallas", "Denton", "Ellis", "Johnson", "Kaufman", "Parker", "Rockwall", "Tarrant", "Wise"],
+  "Houston–Galveston–Brazoria": ["Brazoria", "Chambers", "Fort Bend", "Galveston", "Harris", "Liberty", "Montgomery", "Waller"],
+  "San Antonio": ["Bexar"], "El Paso": ["El Paso"] };
+export const ozoneArea = (county) => Object.keys(OZONE).find((a) => OZONE[a].includes(county)) || null;
 
 /** Counts and sums for a set of facilities. Dollar sums cover only facilities with an estimate. */
 export function summarize(list, nKinds = 8) {
@@ -54,19 +63,25 @@ export function summarize(list, nKinds = 8) {
 
 // ---- formatting
 export const num = (v) => Math.round(v).toLocaleString("en-US");
-/** Dollars: "$959,000", "$1.13 million". */
+/** Dollars: "$959,000", "$1.13 million", "$412 million", "$1.19 billion". Trailing zeros are trimmed only after a decimal point
+ *  (the old one-line rule turned $1,190 million into "$119 million"). */
+const trim = (x) => x.replace(/\.0+$|(\.\d*?)0+$/, "$1");
 export function usd(v) {
   if (v == null) return "–";
-  if (v >= 1e6) return "$" + (v / 1e6).toFixed(v >= 1e8 ? 0 : 2).replace(/\.?0+$/, "") + " million";
+  if (v >= 1e9) return "$" + trim((v / 1e9).toFixed(2)) + " billion";
+  if (v >= 1e6) return "$" + (v >= 1e8 ? String(Math.round(v / 1e6)) : trim((v / 1e6).toFixed(2))) + " million";
   return "$" + (Math.round(v / 1000) * 1000).toLocaleString("en-US");
 }
 export const costRange = (f) => (f.lo == null || f.hi == null ? "cost not estimated yet" : `${usd(f.lo)}–${usd(f.hi)}`);
 export const load = (f) => (f.kw == null ? "not estimated" : `${num(f.kw)} kW`);
 
 // ---- URL state
-export const DEFAULTS = { kind: "", county: "", top: false, sort: "v", id: "" };
+/** view: "" = the 16 NCTCOG counties (default), "tx" = all of Texas. */
+export const VIEWS = { "": "North Central Texas (16 NCTCOG counties)", tx: "All of Texas (254 counties)" };
+export const DEFAULTS = { view: "", kind: "", county: "", top: false, sort: "v", id: "" };
 export function parseState(search, counties, ids, nKinds = 8) {
   const p = new URLSearchParams(search), s = { ...DEFAULTS };
+  if (p.get("view") === "tx") s.view = "tx";
   const k = p.get("kind");
   if (k != null && /^\d+$/.test(k) && Number(k) < nKinds) s.kind = k;
   const c = p.get("county");
