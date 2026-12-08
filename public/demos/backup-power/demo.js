@@ -82,7 +82,7 @@ function card() {
       : "not estimated") + sn],
     ["Program grant, at most", f.gm == null ? "–" : `${usd(f.gm)} <small>(${f.hi == null
       ? "$500 per kW of critical load; the cost is not estimated yet" : `lesser of $500 per kW of critical load and the cost${TX() ? `; ${SCOPE}` : ""}`})</small>`],
-    ["NOx in 48 hours", f.nox == null ? "–" : `up to ${f.nox} kg <small>(upper bound, at the federal limit)</small>`
+    ["NOx in 48 hours", f.nox == null ? "–" : `about ${f.nox} kg <small>(at the federal limit for gas engines of 130 hp or more; smaller units may emit more)</small>`
       + (f.oz ? ` <small>· in ${ozoneArea(f.co) ? "the " + ozoneArea(f.co) : "an"} ozone nonattainment area (EPA Green Book)</small>` : "")],
   ];
   box.innerHTML = `<h3>${esc(f.nm)}</h3><p class="sub">${esc(KINDS[f.k])} · ${esc(f.ci ? f.ci + ", " : "")}${esc(f.co)} County`
