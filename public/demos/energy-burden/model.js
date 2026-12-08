@@ -126,7 +126,7 @@ export const BG_METRICS = {
   a5: { label: "Homes in buildings with 5 or more units", short: "Homes in 5+ unit buildings", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
   b8: { label: "Homes built before 1980", short: "Built before 1980", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
   eh: { label: "Homes heated with electricity", short: "Electric heat", kind: "share", breaks: [0.2, 0.4, 0.6, 0.8], legend: SHARE5 },
-  pv: { label: "Below 200% of the poverty line", short: "Below 200% of poverty", kind: "share", breaks: [0.1, 0.2, 0.3, 0.4],
+  pv: { label: "People below 200% of the poverty line", short: "Below 200% of poverty", kind: "share", breaks: [0.1, 0.2, 0.3, 0.4],
     legend: ["under 10%", "10–20%", "20–30%", "30–40%", "40% or more"] },
   mi: { label: "Median household income", short: "Median income", kind: "usd", breaks: [50000, 75000, 100000, 150000],
     legend: ["under $50,000", "$50,000–74,999", "$75,000–99,999", "$100,000–149,999", "$150,000 or more"] },

@@ -240,9 +240,10 @@ function drawReadout() {
     const tf = BG.tracts[b.id.slice(0, 11)] || [null, null, null, null];
     const ap = b.ap
       ? [["Apartment complexes", num(b.ap[0]), `${num(b.ap[1])} built before 1980${b.ap[3] ? `; median year built ${b.ap[3]}` : ""}; ${CAD[b.c]}`],
-         ...(b.ap[5] != null ? [["Apartment homes", num(b.ap[5]), `in complexes that list a unit count; ${CAD[b.c]}`]] : []),
+         b.ap[5] != null ? ["Apartment homes", num(b.ap[5]), `in complexes that list a unit count; ${CAD[b.c]}`]
+           : ["Apartment homes", "not listed", b.c === "Dallas" ? `no unit count listed here by the ${CAD[b.c]}` : `not listed by the ${CAD[b.c]}`],
          ["Duplex-to-fourplex properties", num(b.ap[4]), CAD[b.c]]]
-      : [["Apartment complexes", "not covered yet", "Tarrant, Dallas and Johnson counties only so far"]];
+      : [["Apartment complexes", "not covered yet (outside Tarrant, Dallas and Johnson counties)", ""]];
     readout($("#bg"), [
       ["Households", b.hh != null ? num(b.hh) + (b.hm != null ? ` ± ${num(b.hm)}` : "") : "no data", "ACS 2020–2024"],
       ...["rs", "a5", "b8", "eh", "pv", "mi"].map(row),
