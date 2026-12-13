@@ -117,7 +117,7 @@ export const ATTRITION = [
   { v: 0, label: "None" }, { v: 1 / 10, label: "1 in 10" }, { v: 1 / 7, label: "1 in 7" },
   { v: 1 / 5, label: "1 in 5" }, { v: 1 / 4, label: "1 in 4" }, { v: 1 / 3, label: "1 in 3" },
 ];
-export const DEFAULTS = { mode: "need", E: 10, SD: 10.6, att: 2, P: 0.8, alpha: 0.05, sided: "two", design: "one", r: 1, n: 6 };
+export const DEFAULTS = { mode: "need", E: 10, SD: 11.4, att: 2, P: 0.8, alpha: 0.05, sided: "two", design: "one", r: 1, n: 6 };
 export const LIMITS = { E: [1, 30], SD: [2, 30], n: [2, 200] };
 
 /** The options object the math functions take. */
