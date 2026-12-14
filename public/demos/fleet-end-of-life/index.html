@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power plant end-of-life forecast · Erick C. Jones Jr., PhD, PE</title>
-<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries, and an estimate of how many transformers, reach the end of their working lives each year from 2026 to 2050, by weather zone and county, with wind repowering and the materials involved.">
+<meta name="description" content="A SEAR Lab tool: how many megawatts of ERCOT power plants and batteries, and an estimate of how many transformers, reach the end of their working lives each year from 2026 to 2050, by weather zone and county, with wind repowering, the materials involved and the Texas EV battery packs wearing out alongside.">
 <link rel="canonical" href="https://www.erickjonesphd.com/demos/fleet-end-of-life/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="../css/demos.css">
@@ -39,6 +39,7 @@
   .t-distribution { fill: var(--tdist); background: var(--tdist); }
   .t-plant_padmount { fill: var(--solar); background: var(--solar); } .t-plant_power { fill: var(--gas); background: var(--gas); }
   .t-substation { fill: var(--battery); background: var(--battery); }
+  .e-BEV { fill: var(--tdist); background: var(--tdist); } .e-PHEV { fill: var(--solar); background: var(--solar); }
   .tr { margin-top: 1.6rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
   .tr h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
   .tr .est { display: inline-block; font-family: system-ui, sans-serif; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em;
@@ -168,6 +169,21 @@
       <div class="table-wrap"><table class="list" id="mat-table"></table></div>
       <p class="small-note" id="mat-within"></p>
     </div>
+    <div class="tr" id="ev" hidden>
+      <h3>Electric vehicle battery packs, all of Texas <span class="est">Preliminary</span></h3>
+      <p class="small-note">Packs in Texas light-duty electric vehicles reach end of life when the vehicle does. These figures are
+      statewide, not ERCOT, so the area choice does not apply; the lifetimes case, view and year do.</p>
+      <dl class="readout" id="ev-readout" aria-live="polite"></dl>
+      <p class="chart-head" id="ev-head">EV battery packs reaching end of life each year, all of Texas (GWh)</p>
+      <svg class="chart" id="ev-chart" role="img" aria-labelledby="ev-chart-title"><title id="ev-chart-title">Texas EV battery pack GWh reaching end of life each year</title></svg>
+      <ul class="legend">
+        <li><span class="sw e-BEV"></span>Battery electric (BEV)</li><li><span class="sw e-PHEV"></span>Plug-in hybrid (PHEV)</li>
+      </ul>
+      <p class="small-note" id="ev-tonnes"></p>
+      <p class="small-note" id="ev-grid"></p>
+      <p class="small-note" id="ev-attrib">Vehicle registrations: Texas Department of Motor Vehicles data via Atlas Public Policy's
+      EV Hub, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>.</p>
+    </div>
     <p class="small-note">The three cases use shorter, middle and longer lifetimes from observed US retirement ages, nuclear licences
     and published sources (table below).</p>
   </section>
@@ -176,8 +192,8 @@
   <p class="note-published"><strong>What you can do here:</strong> see how many megawatts of today's ERCOT power plants and
   batteries reach the end of their expected working lives each year from 2026 to 2050, by technology. Narrow it to a
   weather zone or a county, switch between shorter and longer lifetimes, and tap a year to see what wears out then.
-  Below the plants, see an estimate of the transformers that wear out too, and the tonnes of material in all of it.
-  Preliminary: see the caveats below.</p>
+  Below the plants, see an estimate of the transformers that wear out too, the tonnes of material in all of it, and the
+  battery packs in Texas electric vehicles reaching end of life. Preliminary: see the caveats below.</p>
   <p class="takeaway">With middle-case lifetimes, about 129,000 MW of today's ERCOT power plants and batteries reach the end of
   their working lives between 2026 and 2050, about 5,200 MW a year on average. Gas plants are the largest share, about 38%,
   followed by wind farms, about 28%. The highest years are 2047 and 2048, when the South Texas Project's nuclear licences end.
@@ -187,8 +203,12 @@
   at power plants, most of them pad-mounts inside wind, solar and battery plants, and about 2,300 at transmission substations.
   Transformers may well last longer than this assumes; with longer lives, the distribution estimate is about 2.4 million.</p>
   <p class="takeaway">By weight, concrete dominates: about 22.6 million tonnes in the middle case, most of it in wind turbine
-  foundations, then about 8.5 million tonnes of steel. Each material is shown on its own in the tool above.</p>
-  <p class="asof">Data as of 7 December 2026. Power plants: Form EIA-860, 2025 final release (data year 2025), generators in ERCOT listed as operable at the end of 2025; transformers: estimated from EIA-861 2025 customer counts, shared to counties by Texas Demographic Center population (Vintage 2024, mid projection); forecast years 2026–2050; lifetimes and material intensities as cited below.</p>
+  foundations, then about 8.7 million tonnes of steel. Each material is shown on its own in the tool above.</p>
+  <p class="takeaway">Electric vehicles add a new stream. In the middle case, battery packs holding about 355 GWh, from about
+  5.0 million Texas vehicles, reach end of life between 2026 and 2050, most of it after 2040, while about 1,265 GWh are still on
+  the road in 2050. That is about 3.1 million tonnes of pack modules, holding about 32,000 tonnes of lithium, 199,000 of nickel
+  and 26,000 of cobalt. These figures are for all of Texas, not just ERCOT.</p>
+  <p class="asof">Data as of 8 December 2026. Power plants: Form EIA-860, 2025 final release (data year 2025), generators in ERCOT listed as operable at the end of 2025; transformers: estimated from EIA-861 2025 customer counts, shared to counties by Texas Demographic Center population (Vintage 2024, mid projection); EV battery packs: Texas registrations from Atlas EV Hub, future sales from EIA's Annual Energy Outlook 2026; forecast years 2026–2050; lifetimes and material intensities as cited below.</p>
 
   <h2>What this is, and what it is not</h2>
   <ul class="caveats">
@@ -227,14 +247,29 @@
   <h3>Materials</h3>
   <ul class="caveats">
     <li><strong>Preliminary intensities.</strong> Every value is from a published source, with a low and a high from the sources'
-    ranges. Some are proxies: gas steam, oil and biomass plants use coal plant figures, and substation transformers use a 250 MVA unit's.</li>
-    <li><strong>Left out, with no source yet:</strong> simple-cycle gas turbines, gas engines, hydro and hydrogen storage.</li>
+    ranges. Some are proxies: gas steam, oil and biomass plants use coal plant figures, simple-cycle gas turbines use turbine package
+    weights and combined-cycle metals, and substation transformers use a 250 MVA unit's. Hydro dam concrete is counted only in the
+    high end of the range, since dams are rarely removed.</li>
+    <li><strong>Left out, with no source yet:</strong> hydrogen storage.</li>
     <li><strong>Concrete dominates the total.</strong> Most of it is wind turbine foundations, which are often removed only to about a
     metre below ground.</li>
-    <li><strong>Older equipment may be heavier.</strong> Solar figures are for 2024 modules; older panels weigh more per MW. The
-    distribution transformer weight is from one manufacturer's 25 kVA unit.</li>
-    <li><strong>Battery chemistry is from global shares.</strong> EIA reports only "lithium-ion", so the share of LFP cells by year
-    (10% in 2015 to 90% in 2025) is global, and older units are treated as NMC.</li>
+    <li><strong>Older panels are heavier.</strong> Solar modules are weighed by install year, from about 129 tonnes per MW for 2008
+    panels down to 58 for 2024; racking, cabling and foundations are counted separately. The distribution transformer weight is from
+    DOE's 2024 rule.</li>
+    <li><strong>Battery chemistry is from global shares.</strong> EIA reports grid batteries only as "lithium-ion", so the share of
+    LFP cells by year (10% in 2015, 33% in 2020, 90% in 2025) is global, and the rest are treated as NMC.</li>
+  </ul>
+  <h3>Electric vehicle battery packs</h3>
+  <ul class="caveats">
+    <li><strong>Statewide, not ERCOT.</strong> The registration data cover all of Texas, so these figures stay apart from the ERCOT
+    totals and the weather zones.</li>
+    <li><strong>Future sales follow EIA's baseline</strong> (Annual Energy Outlook 2026), which still assumes EPA's vehicle standards
+    for 2027 and later; EIA's alternative case without them is lower. Texas's share of its region is from 2025 registrations.</li>
+    <li><strong>Packs retire with the vehicle,</strong> on survival curves for all vehicles, not ones specific to electric vehicles.
+    Second-life reuse of packs is not modelled.</li>
+    <li><strong>Cases differ only in how long vehicles stay on the road;</strong> sales, battery size and chemistry are the same.
+    Shorter lives use passenger car survival (NHTSA, median about 13 years), the middle case cars from the Transportation Energy
+    Data Book (about 18 years), and longer lives SUVs and vans from the same source (about 20 years).</li>
   </ul>
 
   <h2>Lifetimes in each case</h2>
@@ -261,8 +296,12 @@
     <li>Lifetimes: observed US retirement ages (EIA-860); NRC licence records; IRENA and IEA-PVPS (2016), <em>End-of-Life Management:
     Solar Photovoltaic Panels</em>; NREL Annual Technology Baseline (2025); Rand et al. (2026), <em>Wind Energy</em>.</li>
     <li>Repowering: USGS U.S. Wind Turbine Database; LBNL Land-Based Wind Market Reports.</li>
-    <li>Material intensities: NREL (2023), EC JRC (2020), Cooperman et al. (2021), IEA-PVPS Task 12 (2026), Jasper et al. (2026),
-    ICCT (2024) from Argonne GREET, ABB, Argonne (2010), IEA (2021).</li>
+    <li>Material intensities: NREL (2023), EC JRC (2020), Cooperman et al. (2021), IEA-PVPS Task 12 (2020, 2026), ITRPV (2024, 2026),
+    LBNL Utility-Scale Solar (2024, 2025), Jasper et al. (2026), ICCT (2024) from Argonne GREET, ABB, U.S. DOE (2024), Argonne (2010),
+    IEA (2021), Wärtsilä.</li>
+    <li>Electric vehicle battery packs: Texas Department of Motor Vehicles registrations via Atlas Public Policy EV Hub (Open Database
+    License 1.0); U.S. EIA Annual Energy Outlook 2026; DOE Alternative Fuels Data Center; ORNL Transportation Energy Data Book (Greene
+    and Leard 2022); NHTSA (Lu 2006); IEA Global EV Outlook (CC BY 4.0); DOE Vehicle Technologies Office Fact of the Week.</li>
     <li>Transformers (estimated): customers from EIA-861 (2025); county population from the Texas Demographic Center (Vintage 2024);
     substations from HIFLD; counts, sizes and lifetimes from NREL (2024), DOE's 2024 distribution transformer rule, DOE (2014, 2024)
     large power transformer reports, and manufacturer data.</li>
