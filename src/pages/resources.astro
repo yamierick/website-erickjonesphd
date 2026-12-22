@@ -11,21 +11,22 @@ import Base from "../layouts/Base.astro";
  * (the course pages and "Earlier materials"), and keep their /resources/<slug>/
  * addresses.
  *
- * Constraints, from the ventures chat (2026-10-11):
- * - No firm name yet: Jones consulting personally, "consulting enquiries
- *   welcome". No venture, partner, client, site or deal named; no pricing.
- * - Texas Occupations Code 1001.405: a business may not offer or advertise
- *   engineering services without a TBPELS firm registration. Design-type work
- *   (pre-FEED, facility and process design, data-centre design, RFID system
- *   design) is described as expertise, not offered as a service, and
- *   "engineering services" stays out of the call to action. "PE" as his own
- *   credential is fine.
- * - UTA outside-activity and conflict-of-interest disclosure: filed
- *   (Jones, 2026-10-11). The page keeps "separate from my role at UT
- *   Arlington" at his request, to make the line clear.
- * - Contact: his personal address, chosen 2026-10-11, not a UTA address.
+ * Firm named (Jones, 2026-12-22), after TBPELS registered TXJ Holdings LLC
+ * as Texas Engineering Firm F-30167 on 2026-12-16 (from the TXJ launch chat).
+ * - Firm name and F-number wherever engineering is offered (TBPELS FAQ format:
+ *   "F-30167", "Texas Registered Engineering Firm" allowed beside it). Rumbo is
+ *   a filed assumed name of the LLC; never "Rumbo Engineering" (not filed).
+ * - "Founded", never "spun out of"; nothing suggesting UTA IP moved to the firm.
+ * - "Objective", never "independent". No clients, partners or projects by name.
+ *   Consulting and engineering review only; no equipment installation. No MBSE.
+ * - Keep "separate from my role at UT Arlington" (Jones). His UTA
+ *   outside-activity disclosure lists TXJ and covers engineering (2026-12-09).
+ * - Two addresses (Jones, 2026-12-22): UTA for academic and research
+ *   enquiries, the Rumbo address for engineering and venture enquiries.
  */
-const CONTACT = "erickcjonesjr@gmail.com";
+const FIRM = "Rumbo (TXJ Holdings LLC), Texas Registered Engineering Firm F-30167";
+const BIZ = "erick@rumbosystems.com";
+const UTA = "erick.jones@uta.edu";
 
 const lines = [
   {
@@ -69,7 +70,7 @@ const lines = [
   },
   {
     title: "Assessment and due diligence",
-    lead: "An independent read before money is committed.",
+    lead: "An objective read before money is committed.",
     items: [
       "Business strategy assessment",
       "Investment due diligence on energy, materials and operations assets",
@@ -79,12 +80,14 @@ const lines = [
 ];
 ---
 
-<Base title="Resources" description="Consulting on data, operations, inventory and RFID, and energy projects, from Erick C. Jones Jr., PhD, PE.">
+<Base title="Consulting" description="Rumbo (TXJ Holdings LLC), Texas Registered Engineering Firm F-30167: consulting and engineering for data, operations, inventory and RFID, and energy projects. Founded by Erick C. Jones Jr., PhD, PE.">
 
   <p class="subhead">Put your data, documents and inventory to work.</p>
 
   <p>
-    Alongside my faculty role I take on a small number of consulting
+    Alongside my faculty role at UT Arlington, I founded
+    <a href="https://www.rumbosystems.com">Rumbo</a> (TXJ Holdings LLC), a Texas
+    Registered Engineering Firm, F-30167. Rumbo takes on a small number of
     engagements for businesses and public bodies: companies with messy
     operational data, organisations with inventory and tracking problems, and
     energy or infrastructure projects that want to be good neighbours to the
@@ -106,23 +109,26 @@ const lines = [
     </section>
   ))}
 
-  <h2>Also within my expertise</h2>
+  <h2>Engineering services</h2>
   <p>
-    Facility layout, operation and process design, data-centre planning, and
-    RFID system design. These are engineering work under Texas law, so I discuss
-    them as background and advice here rather than offering them as services.
+    Through Rumbo, a registered engineering firm, we offer facility layout,
+    operation and process design, data-centre planning, and RFID system design.
   </p>
+  <p class="firm">{FIRM}</p>
 
   <h2>Get in touch</h2>
   <p>
-    Consulting enquiries are welcome: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. A short description of the
-    problem is enough to start.
+    Engineering and venture enquiries: <a href={`mailto:${BIZ}`}>{BIZ}</a>.
+    A short description of the problem is enough to start.
+  </p>
+  <p>
+    Academic and research enquiries: <a href={`mailto:${UTA}`}>{UTA}</a>.
   </p>
 
   <p class="hint">
     Looking for the free teaching materials that used to be here? They are on
-    <a href="/teaching/">Teaching</a>, with the course each one belongs to. Consulting
-    is personal outside work, separate from my role at UT Arlington.
+    <a href="/teaching/">Teaching</a>, with the course each one belongs to. Rumbo
+    is separate from my role at UT Arlington.
   </p>
 </Base>
 
@@ -131,4 +137,5 @@ const lines = [
   .line h2 { margin-bottom: .2rem; }
   .line .lead { margin-top: 0; color: var(--muted); font-style: italic; }
   .hint { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); margin-top: 2rem; }
+  .firm { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); }
 </style>
