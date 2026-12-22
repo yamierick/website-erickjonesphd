@@ -73,21 +73,19 @@ export function classOf(metric, v) {
 }
 
 /** Totals for a set of tracts. Energy burden is total spending over total income of low-income households (sum
- *  of ec over sum of ic), the source's one definition for tracts, neighborhoods, counties and regions. Savings are
- *  weighted by low-income households; the modelled transportation shares by all households (as the source's headline
- *  figures are). Home + transportation is that burden plus the transportation share weighted by low-income households. */
+ *  of ec over sum of ic), the source's one definition for tracts, neighborhoods, counties and regions. Transportation
+ *  follows it: the modelled household's cost over its income, each summed over tracts and counted once per low-income
+ *  household. Home + transportation adds the two. Savings are weighted by low-income households. */
 export function summarize(tracts) {
   let hh = 0, li = 0, a6 = 0, tc = 0, ebW = 0, ebN = 0, wxW = 0, wxN = 0, hpW = 0, hpN = 0;
-  let tfW = 0, tfN = 0, tsW = 0, tsN = 0, tkW = 0, tkN = 0, ltW = 0, ltN = 0;
+  let fcW = 0, fiW = 0, fN = 0, scW = 0, siW = 0;
   for (const t of tracts) {
     hh += t.hh; li += t.li; a6 += t.a6; tc += t.tc;
     ebW += t.ec; ebN += t.ic;
     if (t.wx != null) { wxW += t.wx * t.li; wxN += t.li; }
     if (t.hp != null) { hpW += t.hp * t.li; hpN += t.li; }
-    if (t.tf != null) { tfW += t.tf * t.hh; tfN += t.hh; }
-    if (t.ts != null) { tsW += t.ts * t.hh; tsN += t.hh; }
-    if (t.tk != null) { tkW += t.tk * t.hh; tkN += t.hh; }
-    if (t.ht != null) { ltW += t.tf * t.li; ltN += t.li; }
+    if (t.fi) { fcW += t.fc * t.li; fiW += t.fi * t.li; fN += t.li; }
+    if (t.si) { scW += t.sc * t.li; siW += t.si * t.li; }
   }
   return {
     tracts: tracts.length, households: hh, lowIncome: li, above6: a6, taxCredit: tc,
@@ -95,8 +93,8 @@ export function summarize(tracts) {
     weatherize: wxN ? wxW / wxN : null,
     heatpump: hpN ? hpW / hpN : null,
     above6Share: li ? a6 / li : null,
-    transport: tfN ? tfW / tfN : null, transportSP: tsN ? tsW / tsN : null,
-    transportCost: tkN ? tkW / tkN : null, homePlus: ltN && ebN ? ebW / ebN + ltW / ltN : null,
+    transport: fiW ? fcW / fiW : null, transportSP: siW ? scW / siW : null,
+    transportCost: fN ? fcW / fN : null, homePlus: fiW && ebN ? ebW / ebN + fcW / fiW : null,
   };
 }
 
