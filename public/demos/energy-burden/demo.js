@@ -168,7 +168,7 @@ function drawReadout() {
   $("#area-name").textContent = where;
   readout($("#area"), [
     ["Low-income households", num(s.lowIncome), `of ${num(s.households)} households`],
-    ["Average share of income on home energy", pct(s.burden), "for low-income households"],
+    ["Share of income on home energy", pct(s.burden), "low-income households: total spending over total income"],
     ["Spending more than 6%", num(s.above6), s.above6Share != null ? `${Math.round(100 * s.above6Share)}% of low-income households` : ""],
     ["Weatherizing would save", s.weatherize != null ? usd(s.weatherize) + " a year" : "no data", "per low-income home, on average"],
     ["A heat pump would save", s.heatpump != null ? usd(s.heatpump) + " a year" : "no data", "per low-income home, on average"],

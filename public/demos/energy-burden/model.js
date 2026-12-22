@@ -72,21 +72,22 @@ export function classOf(metric, v) {
   return i;
 }
 
-/** Totals for a set of tracts. Home-energy averages are weighted by low-income households; the modelled
- *  transportation shares by all households (as the source's headline figures are); home + transportation by
- *  low-income households. */
+/** Totals for a set of tracts. Energy burden is total spending over total income of low-income households (sum
+ *  of ec over sum of ic), the source's one definition for tracts, neighborhoods, counties and regions. Savings are
+ *  weighted by low-income households; the modelled transportation shares by all households (as the source's headline
+ *  figures are). Home + transportation is that burden plus the transportation share weighted by low-income households. */
 export function summarize(tracts) {
   let hh = 0, li = 0, a6 = 0, tc = 0, ebW = 0, ebN = 0, wxW = 0, wxN = 0, hpW = 0, hpN = 0;
-  let tfW = 0, tfN = 0, tsW = 0, tsN = 0, tkW = 0, tkN = 0, htW = 0, htN = 0;
+  let tfW = 0, tfN = 0, tsW = 0, tsN = 0, tkW = 0, tkN = 0, ltW = 0, ltN = 0;
   for (const t of tracts) {
     hh += t.hh; li += t.li; a6 += t.a6; tc += t.tc;
-    if (t.eb != null) { ebW += t.eb * t.li; ebN += t.li; }
+    ebW += t.ec; ebN += t.ic;
     if (t.wx != null) { wxW += t.wx * t.li; wxN += t.li; }
     if (t.hp != null) { hpW += t.hp * t.li; hpN += t.li; }
     if (t.tf != null) { tfW += t.tf * t.hh; tfN += t.hh; }
     if (t.ts != null) { tsW += t.ts * t.hh; tsN += t.hh; }
     if (t.tk != null) { tkW += t.tk * t.hh; tkN += t.hh; }
-    if (t.ht != null) { htW += t.ht * t.li; htN += t.li; }
+    if (t.ht != null) { ltW += t.tf * t.li; ltN += t.li; }
   }
   return {
     tracts: tracts.length, households: hh, lowIncome: li, above6: a6, taxCredit: tc,
@@ -95,7 +96,7 @@ export function summarize(tracts) {
     heatpump: hpN ? hpW / hpN : null,
     above6Share: li ? a6 / li : null,
     transport: tfN ? tfW / tfN : null, transportSP: tsN ? tsW / tsN : null,
-    transportCost: tkN ? tkW / tkN : null, homePlus: htN ? htW / htN : null,
+    transportCost: tkN ? tkW / tkN : null, homePlus: ltN && ebN ? ebW / ebN + ltW / ltN : null,
   };
 }
 
