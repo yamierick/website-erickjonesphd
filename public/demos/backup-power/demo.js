@@ -17,8 +17,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 let D, B, KINDS, byId, counties, state, shown = 25, raf = 0, urlTimer = null, dots = new Map();
 const cache = {}, FILES = { "": ["./facilities.json", "./base.json"], tx: ["./facilities_texas.json", "./base_texas.json"] };
 const TX = () => state.view === "tx";
-/** Beside every Texas dollar figure (DFW GIS chat): the cost ratios come from NCTCOG runs. */
-const SCOPE = "cost ratios from REopt runs on NCTCOG facilities, applied statewide";
+/** Beside every Texas dollar figure (DFW GIS chat): which REopt runs the cost ratios come from. */
+const SCOPE = "cost ratios from REopt runs on facilities in each Texas climate zone";
 const approx = (f) => (f.ap ? "approximate: " : "");
 
 const cls = (f) => { const c = sviClass(f.v); return c < 0 ? "sna" : "s" + c; };
@@ -143,6 +143,27 @@ function drawBase() {
   document.querySelectorAll("[data-view]").forEach((e) => (e.hidden = e.dataset.view !== state.view));
 }
 
+const CAL_KINDS = { hospital: "Hospitals", dialysis: "Dialysis centers", fire_ems: "Fire or EMS stations", nursing_home: "Nursing homes",
+  police: "Police stations", senior_housing: "HUD senior housing", shelter: "Emergency shelters" };
+const ZONES = { "2A": "Houston", "2B": "Laredo", "3A": "Dallas", "3B": "El Paso", "4B": "Amarillo" };
+
+/** Cost ratios for the view on screen: NCTCOG has one row per kind; Texas has one per kind and climate zone, shown as a grid. */
+function calibTable() {
+  const cal = D.meta.calibration, mid = (c) => `${c.ratio_p25.toFixed(2)}–${c.ratio_p75.toFixed(2)}`;
+  const name = (k) => `<td>${esc(CAL_KINDS[k] || k)}</td>`;
+  if (!cal.some((c) => c.climate_zone)) {
+    $("#calib").innerHTML = `<thead><tr><th>Kind</th><th class="n">Facilities run</th><th class="n">Median ratio</th><th class="n">Middle half</th></tr></thead><tbody>`
+      + cal.map((c) => `<tr>${name(c.kind)}<td class="n">${c.n}</td><td class="n">${c.ratio_median.toFixed(2)}</td><td class="n">${mid(c)}</td></tr>`).join("") + `</tbody>`;
+    return;
+  }
+  const zones = Object.keys(ZONES), at = new Map(cal.map((c) => [c.kind + c.climate_zone, c]));
+  $("#calib").innerHTML = `<thead><tr><th>Kind</th>${zones.map((z) => `<th class="n">${z} (${ZONES[z]})</th>`).join("")}</tr></thead><tbody>`
+    + [...new Set(cal.map((c) => c.kind))].map((k) => `<tr>${name(k)}${zones.map((z) => {
+      const c = at.get(k + z);
+      return `<td class="n">${c ? `${c.ratio_median.toFixed(2)}<br><small>${mid(c)}<br>${c.n} runs${c.basis === "pooled" ? ", pooled" : ""}</small>` : "–"}</td>`;
+    }).join("")}</tr>`).join("") + `</tbody>`;
+}
+
 /** Load a view's two files once; later switches reuse them. */
 async function load(view) {
   if (cache[view]) return cache[view];
@@ -157,6 +178,7 @@ function useView(v) {
   byId = new Map(D.facilities.map((f) => [f.id, f]));
   counties = [...new Set(D.facilities.map((f) => f.co))].sort();
   $("#county").innerHTML = `<option value="">All ${counties.length} counties</option>` + counties.map((c) => `<option>${esc(c)}</option>`).join("");
+  calibTable();
 }
 
 async function switchView(patch) {
@@ -179,11 +201,6 @@ async function main() {
   $("#view").innerHTML = Object.entries(VIEWS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   $("#kind").innerHTML = `<option value="">All kinds</option>` + KINDS.map((k, i) => `<option value="${i}">${esc(k)}</option>`).join("");
   $("#sort").innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("");
-  $("#calib").innerHTML = `<thead><tr><th>Kind</th><th class="n">Facilities run</th><th class="n">Median ratio</th><th class="n">Middle half</th></tr></thead><tbody>`
-    + D.meta.calibration.map((c) => `<tr><td>${esc({ hospital: "Hospitals", dialysis: "Dialysis centers", fire_ems: "Fire or EMS stations", nursing_home: "Nursing homes",
-      police: "Police stations", senior_housing: "HUD senior housing", shelter: "Emergency shelters" }[c.kind] || c.kind)}</td>`
-      + `<td class="n">${c.n}</td><td class="n">${c.ratio_median.toFixed(2)}</td><td class="n">${c.ratio_p25.toFixed(2)}–${c.ratio_p75.toFixed(2)}</td></tr>`).join("")
-    + `</tbody>`;
   state = parseState(location.search, new Set(counties), new Set(byId.keys()), KINDS.length);
   drawBase();
   $("#loading").remove();

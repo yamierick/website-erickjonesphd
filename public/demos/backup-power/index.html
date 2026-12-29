@@ -64,7 +64,7 @@
   table.calib { border-collapse: collapse; font-family: system-ui, sans-serif; font-size: .82rem; }
   table.calib th, table.calib td { text-align: left; padding: .25rem .6rem; border-bottom: 1px solid var(--rule); }
   table.calib th { color: var(--muted); font-weight: 600; font-size: .74rem; }
-  table.calib .n { text-align: right; }
+  table.calib .n { text-align: right; white-space: nowrap; }
   @media (max-width: 800px) { .controls { display: grid; gap: 0; } .model.out-first .output { order: -1; } }
 </style>
 </head>
@@ -136,7 +136,7 @@
   3,656 emergency shelters, 2,960 fire or EMS stations, 1,288 police stations, 1,277 wastewater plants, 1,177 nursing homes, 809 hospitals,
   640 dialysis centers and 404 HUD senior housing properties. About 3,180 of them are in the most vulnerable quarter of census tracts.</p>
   <p class="takeaway" data-view="tx" hidden>Costs are estimated for all 8,534 facilities with an estimated critical load: a midpoint of about
-  $4.84 billion for backup power (range $4.51–5.22 billion), using cost ratios from REopt runs on NCTCOG facilities, applied statewide.
+  $5.01 billion for backup power (range $4.65–5.44 billion), using cost ratios from REopt runs on facilities in each Texas climate zone.
   The program's $500/kW grant cap covers at most about $661 million.</p>
   <p class="rank-note">Ranking is ours, for outreach. The PUCT reviews applications first come, first served, and does not weigh
   vulnerability or outage history.</p>
@@ -151,8 +151,8 @@
     (December 2026).</li>
     <li><strong>Costs are screening estimates</strong> calibrated against NREL REopt runs on a sample of facilities. They are not
     designs or quotes. REopt picks more solar than a minimum system, so these costs run above the bare minimum. Wastewater plants have no
-    critical-load estimate, so no cost. 16 of 119 REopt runs timed out on NREL's server, all small facilities (2–35 kW), so costs for
-    the smallest sites lean on larger ones.</li>
+    critical-load estimate, so no cost. Some REopt runs did not finish on NREL's server (16 of 119 in NCTCOG, 79 of 407 in the
+    rest of Texas), nearly all for small facilities (35 kW or less), so costs for the smallest sites lean on larger ones.</li>
     <li><strong>Program grant, at most:</strong> the program's cap of $500 per kW of critical load, and no more than the top of the cost
     range where there is one. It needs only the load, so it is shown even where the cost is not estimated yet.</li>
     <li><strong>Critical load</strong> is half of the estimated peak (REopt's default), capped at the program's 2.5 MW. It is not
@@ -163,8 +163,9 @@
     <li><strong>Outage history is county-wide,</strong> not the facility's own (ORNL EAGLE-I, 2018–2025). In 113 of Texas's 254 counties
     EAGLE-I reports more customers out than the county has, so readings are capped at the county total and marked "approximate"
     (≈). No NCTCOG county is affected.</li>
-    <li><strong>Texas costs use NCTCOG calibration.</strong> The cost ratios come from REopt runs on a sample of NCTCOG facilities and are
-    applied statewide; building loads come from NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso,
+    <li><strong>Texas costs use ratios by climate zone.</strong> Each facility takes the ratios for its own kind and zone. All of NCTCOG is
+    in zone 3A, and the rest of that zone uses the NCTCOG ratios. Each ratio rests on a small sample, and all runs use one statewide
+    electricity price. Building loads come from NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso,
     Randall).</li>
     <li><strong>Senior housing is not on the program's list.</strong> It qualifies only if a city or county designates it.</li>
     <li><strong>"Generator on record"</strong> comes from FEMA's shelter data only. Elsewhere it is unknown, not "no".</li>
@@ -173,8 +174,9 @@
   </ul>
 
   <h2>How the costs are calibrated</h2>
-  <p class="hint">For each kind of facility, the ratio of the REopt cost to the screening cost on a sample of NCTCOG facilities. The
-  Texas view applies the same ratios statewide.</p>
+  <p class="hint" data-view="">For each kind of facility, the ratio of the REopt cost to the screening cost on a sample of NCTCOG facilities.</p>
+  <p class="hint" data-view="tx" hidden>For each kind of facility and climate zone, the median ratio of the REopt cost to the screening cost, then the
+  middle half of the runs and the number of runs. Only 2 dialysis runs finished in zone 4B, so it uses the runs from zones 2A, 2B, 3B and 4B together.</p>
   <div class="table-wrap"><table class="calib" id="calib"></table></div>
 
   <h2 id="sources">Sources</h2>
@@ -187,8 +189,8 @@
     <li>Buildings and loads: Microsoft building footprints (ODbL); NREL ComStock; NREL REopt.</li>
     <li>Program: Public Utility Commission of Texas, Texas Backup Power Package Program, 16 TAC §25.513 (effective 27 May 2026).</li>
     <li>Ozone nonattainment: U.S. EPA Green Book, current to 30 November 2026.</li>
-    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): backup power screen, version 0.3.1. <a
-    href="https://github.com/sear-labs/tx-backup-power-screen">Code (MIT licence)</a>, commit 64d2d5b.</li>
+    <li>Combined by the SEAR Lab, University of Texas at Arlington (2026): backup power screen, version 0.4.0. <a
+    href="https://github.com/sear-labs/tx-backup-power-screen">Code (MIT licence)</a>, commit 3cd904c.</li>
   </ol>
 </article>
 </main>
